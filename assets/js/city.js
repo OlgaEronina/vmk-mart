@@ -16,6 +16,8 @@ window.CITIES = {
     phoneHref: "+78162700008",
     mobile: "+7\u00A0911\u00A0600\u00A065\u00A035",
     address: "пр.\u00A0А.\u00A0Корсунова, 38, корп.\u00A04",
+    hero: "assets/img/city/hero2.jpg",
+    heroAlt: "Великий Новгород: пешеходный мост через Волхов и Кремль",
     hours: "круглосуточно, без\u00A0выходных",
     accent: "#2e5040",
     accentInk: "#1f3a2d",
@@ -41,6 +43,8 @@ window.CITIES = {
     phoneHref: "+78112600008",
     mobile: "+7\u00A0911\u00A0600\u00A065\u00A035",
     address: "ул.\u00A0Инженерная, 12",
+    hero: "assets/img/city/hero-psk.jpg",
+    heroAlt: "Псков: Псковский кремль (Кром) и Троицкий собор",
     hours: "круглосуточно, без\u00A0выходных",
     accent: "#2f4858",
     accentInk: "#22343f",
@@ -66,6 +70,8 @@ window.CITIES = {
     phoneHref: "+78202500008",
     mobile: "+7\u00A0911\u00A0600\u00A065\u00A035",
     address: "ул.\u00A0Красная, 5",
+    hero: "assets/img/city/hero-chr.jpg",
+    heroAlt: "Череповец: купола Воскресенского собора",
     hours: "круглосуточно, без\u00A0выходных",
     accent: "#4a4038",
     accentInk: "#342d27",
@@ -91,6 +97,8 @@ window.CITIES = {
     phoneHref: "+78172500008",
     mobile: "+7\u00A0911\u00A0600\u00A065\u00A035",
     address: "ул.\u00A0Мира, 40",
+    hero: "assets/img/city/hero-vlg.jpg",
+    heroAlt: "Вологда: Софийский собор и колокольня Вологодского кремля",
     hours: "круглосуточно, без\u00A0выходных",
     accent: "#3f4a36",
     accentInk: "#2d3626",
@@ -146,6 +154,10 @@ window.applyCity = function (key, root) {
   });
   root.querySelectorAll("[data-city-address]").forEach(function (el) {
     el.textContent = city.address;
+  });
+  root.querySelectorAll("[data-city-hero]").forEach(function (img) {
+    if (city.hero) img.setAttribute("src", city.hero);
+    if (city.heroAlt) img.setAttribute("alt", city.heroAlt);
   });
   root.querySelectorAll("[data-city-hours]").forEach(function (el) {
     el.textContent = city.hours;

@@ -600,13 +600,14 @@ button { border: 0; background: none; cursor: pointer; }
 .contacts { background: var(--dark); color: #fff; padding: 92px 0 88px; }
 .contacts__grid {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  gap: 80px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: stretch;
+  margin-top: 34px;
 }
 .contacts h2 { color: #fff; }
+.contacts__info { min-width: 0; }
 .addr-main {
-  margin-top: 34px;
   padding-top: 20px;
   border-top: 1px solid var(--line-d);
 }
@@ -657,19 +658,48 @@ button { border: 0; background: none; cursor: pointer; }
 .contacts__mail a { display: inline-block; margin-top: 4px; font-size: 21px; font-weight: 500; color: #fff; letter-spacing: -0.01em; }
 .contacts__mail a:hover { text-decoration: underline; text-underline-offset: 5px; }
 
-.contacts__map { margin-top: 34px; border-radius: 2px; overflow: hidden; background: #1c1c1c; }
-.contacts__map svg { display: block; width: 100%; height: 232px; }
+.contacts__map {
+  position: relative;
+  min-height: 482px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+.contacts__map iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  filter: grayscale(1) contrast(1.04) brightness(0.97);
+}
 
-/* --- Форма обратного звонка --------------------------------- */
+/* --- Обратный звонок: отдельный блок после контактов -------- */
+.callback-band { background: var(--bg); padding: 84px 0 92px; }
 .callback {
+  display: grid;
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
+  gap: 56px;
+  align-items: start;
   background: var(--paper);
   color: var(--ink);
   border-radius: 2px;
-  padding: 36px 38px 32px;
+  padding: 44px 48px 42px;
 }
-.callback h3 { font-size: 28px; font-weight: 500; line-height: 1.2; letter-spacing: -0.016em; }
-.callback__lead { margin-top: 10px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
-.callback form { margin-top: 24px; }
+.callback__intro { min-width: 0; }
+.callback h2 { font-size: 38px; font-weight: 500; line-height: 1.1; letter-spacing: -0.018em; }
+.callback__lead { margin-top: 12px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); max-width: 34ch; }
+.callback form { margin-top: 0; min-width: 0; padding-top: 8px; }
+.callback__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: end;
+}
+.callback__row .field + .field { margin-top: 0; }
+.callback__row .btn { width: auto; height: 54px; margin-top: 0; padding: 0 28px; white-space: nowrap; }
+.callback .subject { margin-bottom: 20px; }
 
 .field { display: block; }
 .field + .field { margin-top: 16px; }
@@ -717,12 +747,11 @@ button { border: 0; background: none; cursor: pointer; }
 }
 .subject button:hover { background: var(--ink); color: #fff; }
 
-.callback .btn { margin-top: 24px; height: 54px; }
-.callback__note { margin-top: 14px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+.callback__note { margin-top: 16px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
 .callback__note a { text-decoration: underline; text-underline-offset: 2px; }
-.callback__ok { margin-top: 14px; font-size: 14.5px; line-height: 1.45; color: var(--ink); font-weight: 500; }
+.callback__ok { margin-top: 12px; font-size: 14.5px; line-height: 1.45; color: var(--ink); font-weight: 500; }
 .callback__ok[hidden] { display: none; }
-.callback__alt { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); }
+.callback__alt { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
 .callback__alt a { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .callback__alt a:hover { text-decoration-color: transparent; }
 

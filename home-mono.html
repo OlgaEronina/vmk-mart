@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="assets/css/mono.css">
+<link rel="stylesheet" href="assets/css/mono.css?v=2">
 </head>
 <body data-title="«Март» — ритуальные услуги в {in}">
 
@@ -82,7 +82,7 @@
         </div>
 
         <figure class="hero__media">
-          <img src="assets/img/city/hero2.jpg" alt="Великий Новгород: пешеходный мост через Волхов и Кремль" width="1100" height="1400">
+          <img src="assets/img/city/hero2.jpg" alt="Великий Новгород: пешеходный мост через Волхов и Кремль" width="1100" height="1300" data-city-hero>
         </figure>
       </div>
 
@@ -367,81 +367,76 @@
 
   <!-- ================= КОНТАКТЫ ================= -->
   <section class="contacts" id="contacts">
-    <div class="wrap contacts__grid">
-      <div>
-        <h2 class="section-title">Контакты</h2>
+    <div class="wrap">
+      <h2 class="section-title">Контакты</h2>
 
-        <div class="addr-main">
-          <p class="addr-main__city" data-city-name>Великий Новгород</p>
-          <p class="addr-main__v" data-city-address>пр. А. Корсунова, 38, корп. 4</p>
-          <a class="addr-main__phone" href="tel:+78162700008" data-city-phone>8 (8162) 70-00-08</a>
-          <p class="addr-main__when">круглосуточно, без выходных</p>
-        </div>
-
-        <div class="addr-row" data-cities="nov">
-          <div class="addr">
-            <p class="addr__v">ул. Ломоносова, 27, кор. 2</p>
-            <a class="addr__map" href="https://yandex.ru/maps/?text=%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9B%D0%BE%D0%BC%D0%BE%D0%BD%D0%BE%D1%81%D0%BE%D0%B2%D0%B0%2C%2027" target="_blank" rel="noopener">в картах Яндекса ↗</a>
+      <div class="contacts__grid">
+        <div class="contacts__info">
+          <div class="addr-main">
+            <p class="addr-main__city" data-city-name>Великий Новгород</p>
+            <p class="addr-main__v" data-city-address>пр. А. Корсунова, 38, корп. 4</p>
+            <a class="addr-main__phone" href="tel:+78162700008" data-city-phone>8 (8162) 70-00-08</a>
+            <p class="addr-main__when" data-city-hours>круглосуточно, без выходных</p>
           </div>
-          <div class="addr">
-            <p class="addr__v">ул. Зелинского, 11</p>
-            <a class="addr__map" href="https://yandex.ru/maps/?text=%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%97%D0%B5%D0%BB%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%2C%2011" target="_blank" rel="noopener">в картах Яндекса ↗</a><br>
-            <a class="addr__phone" href="tel:+79116006535">+7 911 600 65 35</a>
-          </div>
-        </div>
 
-        <p class="contacts__mail">Электронная почта<br><a href="mailto:mart053@yandex.ru">mart053@yandex.ru</a></p>
+          <div class="addr-row" data-cities="nov">
+            <div class="addr">
+              <p class="addr__v">ул. Ломоносова, 27, кор. 2</p>
+              <a class="addr__map" href="https://yandex.ru/maps/?text=%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9B%D0%BE%D0%BC%D0%BE%D0%BD%D0%BE%D1%81%D0%BE%D0%B2%D0%B0%2C%2027" target="_blank" rel="noopener">в картах Яндекса ↗</a>
+            </div>
+            <div class="addr">
+              <p class="addr__v">ул. Зелинского, 11</p>
+              <a class="addr__map" href="https://yandex.ru/maps/?text=%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%97%D0%B5%D0%BB%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%2C%2011" target="_blank" rel="noopener">в картах Яндекса ↗</a><br>
+              <a class="addr__phone" href="tel:+79116006535">+7 911 600 65 35</a>
+            </div>
+          </div>
+
+          <p class="contacts__mail">Электронная почта<br><a href="mailto:mart053@yandex.ru">mart053@yandex.ru</a></p>
+        </div>
 
         <div class="contacts__map">
-          <svg viewBox="0 0 600 232" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Схема расположения офиса">
-            <rect width="600" height="232" fill="#1b1b1b"/>
-            <path d="M-20 170 C 90 130 150 180 230 150 C 310 120 340 70 430 60 C 510 52 550 80 620 62" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="40"/>
-            <path d="M-20 170 C 90 130 150 180 230 150 C 310 120 340 70 430 60 C 510 52 550 80 620 62" fill="none" stroke="rgba(255,255,255,.11)" stroke-width="1.5"/>
-            <g stroke="rgba(255,255,255,.11)" stroke-width="3">
-              <path d="M70 -20 L110 252"/><path d="M210 -20 L250 252"/><path d="M480 -20 L450 252"/>
-              <path d="M-20 50 L620 86"/><path d="M-20 140 L300 118"/><path d="M430 100 L620 120"/>
-            </g>
-            <g fill="rgba(255,255,255,.055)">
-              <rect x="95" y="66" width="62" height="34" rx="2"/>
-              <rect x="262" y="36" width="58" height="30" rx="2"/>
-              <rect x="360" y="150" width="64" height="36" rx="2"/>
-              <rect x="492" y="132" width="56" height="40" rx="2"/>
-              <rect x="140" y="176" width="70" height="30" rx="2"/>
-            </g>
-            <circle cx="300" cy="100" r="40" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2"/>
-            <circle cx="365" cy="122" r="20" fill="rgba(255,255,255,.14)"/>
-            <path d="M365 104c-8 0-14 6-14 14 0 10 14 24 14 24s14-14 14-24c0-8-6-14-14-14Z" fill="#ffffff"/>
-            <circle cx="365" cy="118" r="4.6" fill="#1b1b1b"/>
-            <text x="394" y="117" fill="#ffffff" font-size="12.5" font-family="Golos Text, Segoe UI, sans-serif" data-city-address-short>пр. А. Корсунова, 38</text>
-          </svg>
+          <iframe
+            src="https://yandex.ru/map-widget/v1/?ll=31.230017%2C58.548136&z=16&pt=31.230017%2C58.548136%2Cpm2blm&lang=ru_RU"
+            title="Яндекс Карта — Великий Новгород, пр. А. Корсунова, 38, корп. 4"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
       </div>
+    </div>
+  </section>
 
+  <!-- ================= ОБРАТНЫЙ ЗВОНОК ================= -->
+  <section class="callback-band" aria-labelledby="callback-title">
+    <div class="wrap">
       <div class="callback" id="callback">
-        <h3>Обратный звонок</h3>
-        <p class="callback__lead">Оставьте имя и телефон — дежурный диспетчер перезвонит в течение двух минут.</p>
+        <div class="callback__intro">
+          <h2 id="callback-title">Обратный звонок</h2>
+          <p class="callback__lead">Оставьте имя и телефон — дежурный диспетчер перезвонит в течение двух минут.</p>
+          <p class="callback__alt">Удобнее написать? <a href="https://max.ru/" target="_blank" rel="noopener">Диалог в Max</a> — ответит тот же диспетчер.</p>
+        </div>
         <form data-callback novalidate>
           <div class="subject" data-subject hidden>
             <span>Заявка: <b data-subject-name></b></span>
             <button type="button" aria-label="Убрать выбранную услугу" data-subject-clear>✕</button>
           </div>
-          <label class="field">
-            <span>Имя</span>
-            <input type="text" name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
-          </label>
-          <label class="field">
-            <span>Телефон</span>
-            <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7" required>
-          </label>
-          <button class="btn btn--dark" type="submit">Жду звонка</button>
-          <p class="callback__note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных. Демонстрационный макет: заявка никуда не отправляется.</p>
-          <p class="callback__ok" role="status" data-callback-ok hidden>Готово. В демо-макете заявка не отправляется.</p>
+          <div class="callback__row">
+            <label class="field">
+              <span>Имя</span>
+              <input type="text" name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
+            </label>
+            <label class="field">
+              <span>Телефон</span>
+              <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7" required>
+            </label>
+            <button class="btn btn--dark" type="submit">Жду звонка</button>
+          </div>
+          <p class="callback__note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных. Демонстрационный макет: заявка никуда не отправляется.</p>
+          <p class="callback__ok" role="status" data-callback-ok hidden>Готово. В демо-макете заявка не отправляется.</p>
         </form>
-        <p class="callback__alt">Удобнее написать? <a href="https://max.ru/" target="_blank" rel="noopener">Диалог в Max</a> — ответит тот же диспетчер.</p>
       </div>
     </div>
   </section>
-
 </main>
 
 <!-- ================= ПОДВАЛ ================= -->
@@ -523,7 +518,7 @@
   </div>
 </div>
 
-<script src="assets/js/city.js"></script>
-<script src="assets/js/mono.js"></script>
+<script src="assets/js/city.js?v=2"></script>
+<script src="assets/js/mono.js?v=2"></script>
 </body>
 </html>

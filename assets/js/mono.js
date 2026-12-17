@@ -30,6 +30,7 @@
     if (!city || !window.applyCity) return;
     currentCity = key;
     window.applyCity(key);
+    syncMap(city.key);
 
     // Ссылки-телефоны с иконкой: applyCity меняет только текст в [data-city-phone],
     // поэтому href у обёрток-кнопок обновляем здесь.
@@ -39,6 +40,39 @@
 
     cityOptions.forEach(function (opt) {
       opt.setAttribute("aria-selected", opt.getAttribute("data-city-key") === key ? "true" : "false");
+    });
+  }
+
+  /* --- Карта в контактах: адрес выбранного города ------------- */
+  var mapFrame = document.querySelector(".contacts__map iframe");
+  var mapPoints = {
+    nov: "31.230017,58.548136",
+    psk: "28.362028,57.824771",
+    chr: "37.960281,59.117911",
+    vlg: "39.881762,59.216616"
+  };
+  var mapKey = null;
+
+  function syncMap(key) {
+    if (!mapFrame || mapKey === key) return;
+    var initial = mapKey === null;
+    mapKey = key;
+    if (initial && key === "nov") return; // в разметке уже указан Великий Новгород
+    var city = (window.CITIES && window.CITIES[key]) || { city: "", address: "" };
+    var point = mapPoints[key] || mapPoints.nov;
+    mapFrame.src = "https://yandex.ru/map-widget/v1/?ll=" + encodeURIComponent(point) +
+      "&z=16&pt=" + encodeURIComponent(point + ",pm2blm") + "&lang=ru_RU";
+    mapFrame.title = "Яндекс Карта — " + city.city + ", " + city.address;
+  }
+
+  function preloadHeroes() {
+    if (!window.CITIES) return;
+    Object.keys(window.CITIES).forEach(function (key) {
+      var src = window.CITIES[key].hero;
+      if (src) {
+        var img = new Image();
+        img.src = src;
+      }
     });
   }
 
@@ -87,6 +121,7 @@
   }
 
   if (window.CITIES && window.applyCity) syncCity(currentCity);
+  preloadHeroes();
 
   /* --- Форма обратного звонка -------------------------------- */
   var form = document.querySelector("[data-callback]");
