@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="assets/css/mono.css?v=3">
+<link rel="stylesheet" href="assets/css/mono.css?v=4">
 </head>
 <body data-title="«Март» — ритуальные услуги в {in}">
 
@@ -44,7 +44,22 @@
 
     <nav class="top__nav" aria-label="Основная навигация">
       <a href="#help">Памятка</a>
-      <a href="#services">Услуги и цены</a>
+      <a href="#services">Услуги и цены</a>
+      <div class="nav-drop" data-catalog-menu>
+        <button class="nav-drop__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="catalog-menu" data-catalog-btn>
+          Каталог
+          <svg class="nav-drop__chev" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="nav-drop__menu" id="catalog-menu" role="menu" aria-label="Каталог" hidden>
+          <a href="catalog.html#groby" role="menuitem">Гробы</a>
+          <a href="catalog.html#venki" role="menuitem">Венки-ленты</a>
+          <a href="catalog.html#kresty" role="menuitem">Кресты-таблички</a>
+          <a href="catalog.html#odezhda" role="menuitem">Предметы одежды</a>
+          <a href="catalog.html#prinadlezhnosti" role="menuitem">Ритуальные принадлежности</a>
+          <span class="nav-drop__sep" role="separator" aria-hidden="true"></span>
+          <a href="monuments.html" role="menuitem">Памятники</a>
+        </div>
+      </div>
       <a href="monuments.html">Памятники</a>
       <a href="#contacts">Контакты</a>
     </nav>
@@ -325,38 +340,63 @@
 
       <ul class="products__list">
         <li>
-          <a class="product-tile" href="catalog.html">
-            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">01</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-            <span class="product-tile__name">Гробы</span>
-            <span class="product-tile__desc">Деревянные, обитые тканью и лакированные</span>
+          <a class="product-tile" href="catalog.html#groby">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/coffins.webp" alt="Гроб из тёмного лакированного дерева" width="622" height="360" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">01</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+              <span class="product-tile__name">Гробы</span>
+              <span class="product-tile__desc">Деревянные, обитые тканью и лакированные</span>
+            </span>
           </a>
         </li>
         <li>
-          <a class="product-tile" href="catalog.html">
-            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">02</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-            <span class="product-tile__name">Венки и ленты</span>
-            <span class="product-tile__desc">Траурные венки с лентой и надписью</span>
+          <a class="product-tile" href="catalog.html#venki">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/wreaths.webp" alt="Траурный венок из белых цветов и зелени" width="287" height="480" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">02</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+              <span class="product-tile__name">Венки и ленты</span>
+              <span class="product-tile__desc">Траурные венки с лентой и надписью</span>
+            </span>
           </a>
         </li>
         <li>
-          <a class="product-tile" href="catalog.html">
-            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">03</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-            <span class="product-tile__name">Кресты и таблички</span>
-            <span class="product-tile__desc">Деревянные и металлические кресты</span>
+          <a class="product-tile" href="catalog.html#kresty">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/crosses.webp" alt="Резной деревянный крест" width="210" height="480" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">03</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+              <span class="product-tile__name">Кресты и таблички</span>
+              <span class="product-tile__desc">Деревянные и металлические кресты</span>
+            </span>
           </a>
         </li>
         <li>
-          <a class="product-tile" href="catalog.html">
-            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">04</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-            <span class="product-tile__name">Предметы одежды</span>
-            <span class="product-tile__desc">Комплекты одежды для погребения</span>
+          <a class="product-tile" href="catalog.html#odezhda">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/clothes.webp" alt="Белая льняная рубаха для погребения" width="560" height="362" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">04</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+              <span class="product-tile__name">Предметы одежды</span>
+              <span class="product-tile__desc">Комплекты одежды для погребения</span>
+            </span>
           </a>
         </li>
         <li>
-          <a class="product-tile" href="catalog.html">
-            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">05</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-            <span class="product-tile__name">Ритуальные принадлежности</span>
-            <span class="product-tile__desc">Подушки, покрывала, урны и другое</span>
+          <a class="product-tile" href="catalog.html#prinadlezhnosti">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/urn.webp" alt="Урна для праха из матового металла" width="284" height="480" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">05</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+              <span class="product-tile__name">Ритуальные принадлежности</span>
+              <span class="product-tile__desc">Подушки, покрывала, урны и другое</span>
+            </span>
           </a>
         </li>
       </ul>
@@ -664,6 +704,6 @@
 </div>
 
 <script src="assets/js/city.js?v=2"></script>
-<script src="assets/js/mono.js?v=2"></script>
+<script src="assets/js/mono.js?v=3"></script>
 </body>
 </html>

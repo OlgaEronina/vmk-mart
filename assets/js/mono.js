@@ -15,6 +15,94 @@
     syncTop();
   }
 
+  /* --- Меню «Каталог» в шапке: наведение, клик, клавиатура ---- */
+  var catalogDrop = document.querySelector("[data-catalog-menu]");
+  if (catalogDrop) {
+    var catalogBtn = catalogDrop.querySelector("[data-catalog-btn]");
+    var catalogMenu = catalogDrop.querySelector(".nav-drop__menu");
+    var catalogLinks = catalogMenu
+      ? Array.prototype.slice.call(catalogMenu.querySelectorAll("a"))
+      : [];
+    var catalogCloseTimer = 0;
+    var catalogHoverOpened = false;
+    var canHover = window.matchMedia
+      ? window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      : true;
+
+    var openCatalogMenu = function (byHover) {
+      if (!catalogMenu || !catalogBtn) return;
+      window.clearTimeout(catalogCloseTimer);
+      catalogMenu.hidden = false;
+      catalogDrop.classList.add("is-open");
+      catalogBtn.setAttribute("aria-expanded", "true");
+      if (byHover) catalogHoverOpened = true;
+    };
+
+    var closeCatalogMenu = function (focusBtn) {
+      if (!catalogMenu || !catalogBtn) return;
+      window.clearTimeout(catalogCloseTimer);
+      catalogMenu.hidden = true;
+      catalogDrop.classList.remove("is-open");
+      catalogBtn.setAttribute("aria-expanded", "false");
+      catalogHoverOpened = false;
+      if (focusBtn) catalogBtn.focus();
+    };
+
+    if (canHover) {
+      catalogDrop.addEventListener("mouseenter", function () {
+        if (catalogMenu.hidden) openCatalogMenu(true);
+      });
+      catalogDrop.addEventListener("mouseleave", function () {
+        window.clearTimeout(catalogCloseTimer);
+        catalogCloseTimer = window.setTimeout(function () {
+          closeCatalogMenu(false);
+        }, 160);
+      });
+    }
+
+    catalogBtn.addEventListener("click", function () {
+      if (catalogMenu.hidden) {
+        openCatalogMenu(false);
+      } else if (catalogHoverOpened) {
+        catalogHoverOpened = false;
+        catalogBtn.focus();
+      } else {
+        closeCatalogMenu(false);
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!catalogDrop.contains(event.target)) closeCatalogMenu(false);
+    });
+
+    catalogDrop.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !catalogMenu.hidden) {
+        event.preventDefault();
+        closeCatalogMenu(true);
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (!catalogLinks.length) return;
+        event.preventDefault();
+        if (catalogMenu.hidden) openCatalogMenu(false);
+        var idx = catalogLinks.indexOf(document.activeElement);
+        var next;
+        if (idx < 0) {
+          next = event.key === "ArrowDown" ? 0 : catalogLinks.length - 1;
+        } else {
+          next = (idx + (event.key === "ArrowDown" ? 1 : -1) + catalogLinks.length) % catalogLinks.length;
+        }
+        catalogLinks[next].focus();
+      }
+    });
+
+    catalogDrop.addEventListener("focusout", function () {
+      window.setTimeout(function () {
+        if (!catalogDrop.contains(document.activeElement)) closeCatalogMenu(false);
+      }, 0);
+    });
+  }
+
   /* --- Город: переключатель и подстановка данных ------------- */
   var cityWrap = document.querySelector("[data-city-switch]");
   var cityBtn = document.querySelector("[data-city-btn]");
