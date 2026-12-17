@@ -1,4 +1,5 @@
-/* Оболочка клиентской презентации «Март»: каталог, режим просмотра, загрузка iframe */
+/* Оболочка клиентской презентации «Март»: каталог, режим просмотра,
+   загрузка iframe, пояснения к блокам страниц */
 
 (function () {
   "use strict";
@@ -46,12 +47,19 @@
   var placeholderText = document.getElementById("placeholder-text");
   var openLink = document.getElementById("open-standalone");
   var reloadBtn = document.getElementById("reload-btn");
+  var notesBtn = document.getElementById("notes-btn");
+  var notesCount = document.getElementById("notes-count");
+  var notesPanel = document.getElementById("notes-panel");
+  var notesClose = document.getElementById("notes-close");
+  var notesSub = document.getElementById("notes-sub");
+  var notesList = document.getElementById("notes-list");
+  var notesHint = document.getElementById("notes-hint");
   var segBtns = Array.prototype.slice.call(document.querySelectorAll(".seg [data-mode]"));
   var modeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-mode]"));
   var menuToggle = document.getElementById("menu-toggle");
   var backdrop = document.getElementById("backdrop");
 
-  /* --- Состояние: страница + режим --------------------------- */
+  /* --- Состояние: страница + режим + пояснения ---------------- */
   function readSaved() {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
@@ -63,13 +71,26 @@
   var saved = readSaved();
   var state = {
     page: pageById[saved.page] ? saved.page : (pageById[cfg.defaultPage] ? cfg.defaultPage : pages[0].id),
-    mode: saved.mode === "mobile" ? "mobile" : "desktop"
+    mode: saved.mode === "mobile" ? "mobile" : "desktop",
+    notes: saved.notes === true
   };
 
   function persist() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ page: state.page, mode: state.mode }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        page: state.page,
+        mode: state.mode,
+        notes: !!state.notes
+      }));
     } catch (e) { /* localStorage может быть недоступен */ }
+  }
+
+  function plural(n, forms) {
+    var mod10 = n % 10;
+    var mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return forms[0];
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
+    return forms[2];
   }
 
   function parseHash() {
@@ -192,6 +213,7 @@
     errorBox.hidden = false;
     errorBox.querySelector(".viewport__state-title").textContent = "Не удалось загрузить страницу";
     errorText.textContent = message || "Проверьте, что файл страницы доступен, и попробуйте ещё раз.";
+    syncNotesUI();
   }
 
   function loadFrame(src, force) {
@@ -221,6 +243,9 @@
       }
       loader.hidden = true;
       errorBox.hidden = true;
+      syncNotesUI();
+      scheduleLayerRender();
+      window.setTimeout(scheduleLayerRender, 260);
     };
 
     frame.src = src;
@@ -246,24 +271,28 @@
      страницу целиком в масштабе: так desktop-макет не обрезается
      и сохраняет задуманные переносы строк. */
   function applyFit() {
-    if (viewport.hidden) return;
-    var availW = frameScroll.clientWidth;
-    var availH = frameScroll.clientHeight;
-    if (!availW || !availH) return;
+    try {
+      if (viewport.hidden) return;
+      var availW = frameScroll.clientWidth;
+      var availH = frameScroll.clientHeight;
+      if (!availW || !availH) return;
 
-    if (availW >= PAGE_DESIGN_WIDTH) {
-      frameScroll.classList.remove("is-fit");
-      frame.style.width = "";
-      frame.style.height = "";
-      frame.style.transform = "";
-      return;
+      if (availW >= PAGE_DESIGN_WIDTH) {
+        frameScroll.classList.remove("is-fit");
+        frame.style.width = "";
+        frame.style.height = "";
+        frame.style.transform = "";
+        return;
+      }
+
+      var scale = availW / PAGE_DESIGN_WIDTH;
+      frameScroll.classList.add("is-fit");
+      frame.style.width = PAGE_DESIGN_WIDTH + "px";
+      frame.style.height = Math.ceil(availH / scale) + "px";
+      frame.style.transform = "scale(" + scale + ")";
+    } finally {
+      if (state.notes) scheduleLayerRender();
     }
-
-    var scale = availW / PAGE_DESIGN_WIDTH;
-    frameScroll.classList.add("is-fit");
-    frame.style.width = PAGE_DESIGN_WIDTH + "px";
-    frame.style.height = Math.ceil(availH / scale) + "px";
-    frame.style.transform = "scale(" + scale + ")";
   }
 
   /* --- Отрисовка состояния ----------------------------------- */
@@ -273,6 +302,7 @@
 
     var src = resolveSrc(page, state.mode);
 
+    resetActiveNote();
     syncCatalog();
 
     titleEl.textContent = page.title || page.id;
@@ -298,12 +328,14 @@
       placeholder.hidden = false;
       placeholderTitle.textContent = page.mobileTitle || "Мобильная версия в подготовке";
       placeholderText.textContent = page.mobileNote || "Для этой страницы пока подготовлена только компьютерная версия.";
+      syncNotesUI();
       return;
     }
 
     placeholder.hidden = true;
     viewport.hidden = false;
     applyFit();
+    syncNotesUI();
     loadFrame(src, false);
   }
 
@@ -325,6 +357,538 @@
     renderPage();
   }
 
+  /* =========================================================
+     Пояснения: панель справа + подсветка блоков в iframe
+     ========================================================= */
+  var activeNoteId = null;
+  var scrollAnim = 0;
+  var scrollWin = null;
+  var renderRaf = 0;
+  var watchedDoc = null;
+  var layerDoc = null;
+  var notesListKey = "";
+  var notesCss = buildNotesCss();
+
+  function annotationsFor(page) {
+    if (!page || !page.annotations || !page.annotations.length) return [];
+    return page.annotations.filter(function (note) {
+      return note && note.id && note.selector && note.title && note.text;
+    });
+  }
+
+  function buildNotesCss() {
+    var fontRules = "";
+    try {
+      var base = document.baseURI || location.href;
+      var cyr = new URL("assets/fonts/onest/onest-cyrillic.woff2", base).href;
+      var lat = new URL("assets/fonts/onest/onest-latin.woff2", base).href;
+      fontRules =
+        "@font-face{font-family:'PV Onest';font-style:normal;font-weight:100 900;font-display:swap;" +
+        "src:url('" + cyr + "') format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;}" +
+        "@font-face{font-family:'PV Onest';font-style:normal;font-weight:100 900;font-display:swap;" +
+        "src:url('" + lat + "') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}" ;
+    } catch (e) { fontRules = ""; }
+    var ff = "'PV Onest', 'Onest', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif";
+    return [
+      fontRules,
+      "html.pv-notes-on, html.pv-notes-on body { overflow-x: clip; }",
+      "#pv-notes-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2147481000; pointer-events: none; }",
+      "#pv-notes-layer .pv-note-box { position: absolute; box-sizing: border-box; border: 1.5px dashed #5655ec; border-radius: 12px; pointer-events: none; }",
+      "#pv-notes-layer .pv-note-box.is-active { border: 2px solid #5655ec; box-shadow: 0 0 0 9999px rgba(39, 36, 45, 0.5); }",
+      "#pv-notes-layer .pv-note-marker { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #5655ec; color: #fff; font-family: " + ff + "; font-size: 12px; font-weight: 600; line-height: 1; box-shadow: 0 4px 12px rgba(39, 36, 45, 0.3); pointer-events: auto; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }",
+      "#pv-notes-layer .pv-note-marker:hover { transform: scale(1.08); }",
+      "#pv-notes-layer .pv-note-marker.is-active { box-shadow: 0 0 0 5px rgba(105, 111, 229, 0.3), 0 4px 12px rgba(39, 36, 45, 0.3); }",
+      "#pv-notes-layer .pv-note-pop { position: absolute; box-sizing: border-box; width: 310px; max-width: calc(100vw - 24px); padding: 14px 15px 13px; border: 1px solid #e7e7e7; border-radius: 14px; background: #fff; color: #27242d; font-family: " + ff + "; font-size: 12.5px; line-height: 1.5; text-align: left; box-shadow: 0 20px 46px -18px rgba(39, 36, 45, 0.4), 0 2px 6px rgba(39, 36, 45, 0.08); pointer-events: auto; }",
+      "#pv-notes-layer .pv-note-pop__head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }",
+      "#pv-notes-layer .pv-note-pop__num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #5655ec; color: #fff; font-size: 11.5px; font-weight: 600; line-height: 1; }",
+      "#pv-notes-layer .pv-note-pop__of { font-size: 11.5px; font-weight: 500; color: #6f7684; }",
+      "#pv-notes-layer .pv-note-pop__close { margin-left: auto; display: grid; place-items: center; width: 26px; height: 26px; margin-right: -3px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #6f7684; font-family: " + ff + "; font-size: 18px; line-height: 1; cursor: pointer; }",
+      "#pv-notes-layer .pv-note-pop__close:hover { background: #f2f2f2; color: #27242d; }",
+      "#pv-notes-layer .pv-note-pop__title { display: block; margin-bottom: 5px; font-size: 14.5px; font-weight: 600; line-height: 1.3; color: #27242d; }",
+      "#pv-notes-layer .pv-note-pop__text { margin: 0; font-size: 12.5px; line-height: 1.55; color: #424c5c; white-space: pre-line; }",
+      "#pv-notes-layer .pv-note-pop__nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f2f2f2; }",
+      "#pv-notes-layer .pv-note-pop__nav button { display: inline-flex; align-items: center; padding: 5px 10px; border: 1px solid #e7e7e7; border-radius: 8px; background: #fff; color: #424c5c; font-family: " + ff + "; font-size: 11.5px; font-weight: 500; line-height: 1.3; cursor: pointer; }",
+      "#pv-notes-layer .pv-note-pop__nav button:hover { border-color: #696fe5; background: #eeeefc; color: #5655ec; }",
+      "#pv-notes-layer .pv-note-pop__nav button + button { margin-left: auto; }"
+    ].join("\n");
+  }
+
+  function getFrameDoc() {
+    try {
+      var doc = frame.contentDocument;
+      if (!doc || !doc.documentElement) return null;
+      return doc;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function notesAvailable() {
+    var page = pageById[state.page];
+    return annotationsFor(page).length > 0 && !!resolveSrc(page, state.mode);
+  }
+
+  function updateNotesHint() {
+    if (!notesHint) return;
+    var doc = state.notes && notesAvailable() ? getFrameDoc() : null;
+    var show = !!state.notes && notesAvailable() && !doc && loader.hidden && errorBox.hidden;
+    notesHint.hidden = !show;
+  }
+
+  function syncNoteCards() {
+    var cards = notesList.querySelectorAll(".note-card");
+    Array.prototype.forEach.call(cards, function (card) {
+      if (card.getAttribute("data-note-id") === activeNoteId) {
+        card.setAttribute("aria-current", "true");
+      } else {
+        card.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function renderNotesList(notes) {
+    notesList.innerHTML = "";
+    notes.forEach(function (note, index) {
+      var item = document.createElement("li");
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "note-card";
+      card.setAttribute("data-note-id", note.id);
+      card.setAttribute("aria-label", "Пояснение " + (index + 1) + ": " + note.title);
+
+      var num = document.createElement("span");
+      num.className = "note-card__num";
+      num.setAttribute("aria-hidden", "true");
+      num.textContent = String(index + 1);
+      card.appendChild(num);
+
+      var body = document.createElement("span");
+      body.className = "note-card__body";
+      var title = document.createElement("b");
+      title.className = "note-card__title";
+      title.textContent = note.title;
+      var text = document.createElement("span");
+      text.className = "note-card__text";
+      text.textContent = note.text;
+      body.appendChild(title);
+      body.appendChild(text);
+      card.appendChild(body);
+
+      card.addEventListener("click", function () {
+        activateNote(note.id, { scroll: true });
+      });
+
+      item.appendChild(card);
+      notesList.appendChild(item);
+    });
+    syncNoteCards();
+  }
+
+  function syncNotesUI() {
+    var page = pageById[state.page];
+    var notes = annotationsFor(page);
+    var available = notesAvailable();
+
+    notesBtn.hidden = !available;
+    notesBtn.setAttribute("aria-pressed", available && state.notes ? "true" : "false");
+    notesCount.textContent = String(notes.length);
+
+    var open = available && state.notes;
+    app.classList.toggle("is-notes-open", open);
+    notesPanel.hidden = !open;
+
+    if (!open) {
+      activeNoteId = null;
+      cancelFrameScroll();
+      removeLayer();
+      return;
+    }
+
+    notesSub.textContent = (page.title || "") + " · " + notes.length + " " +
+      plural(notes.length, ["пояснение", "пояснения", "пояснений"]);
+
+    /* Список пересобираем только при смене страницы или набора пояснений —
+       так клик по карточке не теряет фокус клавиатуры. */
+    var listKey = state.page + "|" + notes.map(function (note) { return note.id; }).join(",");
+    if (listKey !== notesListKey) {
+      notesListKey = listKey;
+      renderNotesList(notes);
+    } else {
+      syncNoteCards();
+    }
+    renderLayer();
+  }
+
+  function ensureLayer(win, doc) {
+    var style = doc.getElementById("pv-notes-style");
+    if (!style) {
+      style = doc.createElement("style");
+      style.id = "pv-notes-style";
+      style.textContent = notesCss;
+      (doc.head || doc.documentElement).appendChild(style);
+    }
+    var layer = doc.getElementById("pv-notes-layer");
+    if (!layer) {
+      layer = doc.createElement("div");
+      layer.id = "pv-notes-layer";
+      layer.addEventListener("click", onLayerClick);
+      doc.documentElement.appendChild(layer);
+    }
+    if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
+      doc.fonts.ready.then(scheduleLayerRender);
+    }
+    doc.documentElement.classList.add("pv-notes-on");
+    if (watchedDoc !== doc) {
+      watchedDoc = doc;
+      watchNotesFrame(win, doc);
+    }
+    layerDoc = doc;
+    return layer;
+  }
+
+  function removeLayer() {
+    var doc = layerDoc || getFrameDoc();
+    if (!doc) return;
+    try {
+      doc.documentElement.classList.remove("pv-notes-on");
+      var layer = doc.getElementById("pv-notes-layer");
+      if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+    } catch (e) { /* документ уже заменён */ }
+    layerDoc = null;
+  }
+
+  function watchNotesFrame(win, doc) {
+    doc.addEventListener("click", function (event) {
+      if (!activeNoteId) return;
+      var layer = doc.getElementById("pv-notes-layer");
+      var target = event.target;
+      if (layer && target && (target === layer || layer.contains(target))) return;
+      clearActiveNote();
+    });
+    doc.addEventListener("load", scheduleLayerRender, true);
+    win.addEventListener("resize", scheduleLayerRender);
+    win.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && activeNoteId) {
+        event.preventDefault();
+        clearActiveNote();
+      }
+    });
+    win.addEventListener("wheel", cancelFrameScroll, { passive: true });
+    win.addEventListener("touchstart", cancelFrameScroll, { passive: true });
+  }
+
+  function clearActiveNote() {
+    if (!activeNoteId) return;
+    activeNoteId = null;
+    cancelFrameScroll();
+    renderLayer();
+    syncNoteCards();
+  }
+
+  function resetActiveNote() {
+    activeNoteId = null;
+    cancelFrameScroll();
+  }
+
+  function activateNote(id, opts) {
+    var notes = annotationsFor(pageById[state.page]);
+    var exists = notes.some(function (note) { return note.id === id; });
+    if (!exists) return;
+    if (!state.notes) {
+      state.notes = true;
+      persist();
+    }
+    activeNoteId = id;
+    syncNotesUI();
+    if (!opts || opts.scroll !== false) scrollNoteIntoView(id);
+  }
+
+  function visibleFrameHeight(win) {
+    var vh = win.innerHeight || win.document.documentElement.clientHeight || 800;
+    if (app.classList.contains("is-notes-open") && window.innerWidth <= 1200 && !notesPanel.hidden) {
+      var fr = frame.getBoundingClientRect();
+      var sheetTop = window.innerHeight - notesPanel.offsetHeight;
+      var layoutW = frame.clientWidth || 1;
+      var scaleK = fr.width / layoutW || 1;
+      var visibleShell = sheetTop - fr.top - 10;
+      if (visibleShell > 0) {
+        return Math.max(130, Math.min(vh, visibleShell / scaleK));
+      }
+    }
+    return vh;
+  }
+
+  function positionPopover(doc, pop, x, y, w, h) {
+    var win = doc.defaultView || window;
+    var vw = win.innerWidth || doc.documentElement.clientWidth || 1280;
+    var vh = visibleFrameHeight(win);
+    var sx = win.scrollX || doc.documentElement.scrollLeft || 0;
+    var sy = win.scrollY || doc.documentElement.scrollTop || 0;
+    var gap = 14, pad = 12;
+    var pw = pop.offsetWidth || 310;
+    var ph = pop.offsetHeight || 170;
+    var leftView = x - sx;
+    var topView = y - sy;
+
+    if (leftView + w + gap + pw <= vw - pad) {
+      /* справа от блока */
+      leftView = leftView + w + gap;
+    } else if (leftView - gap - pw >= pad) {
+      /* слева от блока */
+      leftView = leftView - gap - pw;
+    } else {
+      /* под блоком или над ним */
+      leftView = leftView + w / 2 - pw / 2;
+      if (topView + h + gap + ph <= vh - pad) topView = topView + h + gap;
+      else if (topView - gap - ph >= pad) topView = topView - gap - ph;
+      else topView = pad;
+    }
+
+    topView = Math.min(Math.max(pad, topView), Math.max(pad, vh - pad - ph));
+    leftView = Math.min(Math.max(pad, leftView), Math.max(pad, vw - pad - pw));
+
+    pop.style.left = Math.round(leftView + sx) + "px";
+    pop.style.top = Math.round(topView + sy) + "px";
+  }
+
+  function buildPopover(doc, notes, index) {
+    var note = notes[index];
+    var pop = doc.createElement("div");
+    pop.className = "pv-note-pop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Пояснение " + (index + 1) + " из " + notes.length);
+
+    var head = doc.createElement("div");
+    head.className = "pv-note-pop__head";
+
+    var num = doc.createElement("span");
+    num.className = "pv-note-pop__num";
+    num.setAttribute("aria-hidden", "true");
+    num.textContent = String(index + 1);
+    head.appendChild(num);
+
+    var of = doc.createElement("span");
+    of.className = "pv-note-pop__of";
+    of.textContent = "Пояснение " + (index + 1) + " из " + notes.length;
+    head.appendChild(of);
+
+    var close = doc.createElement("button");
+    close.type = "button";
+    close.className = "pv-note-pop__close";
+    close.setAttribute("data-pop-act", "close");
+    close.setAttribute("aria-label", "Закрыть пояснение");
+    close.textContent = "×";
+    head.appendChild(close);
+
+    pop.appendChild(head);
+
+    var title = doc.createElement("b");
+    title.className = "pv-note-pop__title";
+    title.textContent = note.title;
+    pop.appendChild(title);
+
+    var text = doc.createElement("p");
+    text.className = "pv-note-pop__text";
+    text.textContent = note.text;
+    pop.appendChild(text);
+
+    if (notes.length > 1) {
+      var nav = doc.createElement("div");
+      nav.className = "pv-note-pop__nav";
+      if (index > 0) {
+        var prev = doc.createElement("button");
+        prev.type = "button";
+        prev.setAttribute("data-pop-act", "prev");
+        prev.textContent = "← Назад";
+        nav.appendChild(prev);
+      }
+      if (index < notes.length - 1) {
+        var next = doc.createElement("button");
+        next.type = "button";
+        next.setAttribute("data-pop-act", "next");
+        next.textContent = "Далее →";
+        nav.appendChild(next);
+      }
+      if (nav.childNodes.length) pop.appendChild(nav);
+    }
+    return pop;
+  }
+
+  function frameShowsCurrentPage(doc) {
+    var page = pageById[state.page];
+    var src = page && resolveSrc(page, state.mode);
+    if (!src) return false;
+    var actual = "";
+    try { actual = doc.location ? doc.location.href.split("#")[0] : ""; } catch (e) { actual = ""; }
+    if (!actual || /^about:/i.test(actual)) return false;
+    var expected = "";
+    try { expected = new URL(src, document.baseURI).href.split("#")[0]; } catch (e) { expected = ""; }
+    if (!expected) return true;
+    try {
+      return decodeURI(actual) === decodeURI(expected);
+    } catch (e2) {
+      return actual === expected;
+    }
+  }
+
+  function renderLayer() {
+    var doc = getFrameDoc();
+    var open = state.notes && notesAvailable();
+    if (!doc || !open || !currentSrc || !errorBox.hidden || !frameShowsCurrentPage(doc)) {
+      if (doc) removeLayer();
+      updateNotesHint();
+      return;
+    }
+
+    var win = doc.defaultView || window;
+    var layer = ensureLayer(win, doc);
+    layer.innerHTML = "";
+
+    var notes = annotationsFor(pageById[state.page]);
+    var sx = win.scrollX || doc.documentElement.scrollLeft || 0;
+    var sy = win.scrollY || doc.documentElement.scrollTop || 0;
+
+    notes.forEach(function (note, index) {
+      var el = null;
+      try { el = doc.querySelector(note.selector); } catch (e) { el = null; }
+      if (!el) return;
+      var rect = el.getBoundingClientRect();
+      if (!rect.width && !rect.height) return;
+
+      var x = rect.left + sx;
+      var y = rect.top + sy;
+      var w = rect.width;
+      var h = rect.height;
+      var isActive = note.id === activeNoteId;
+
+      var box = doc.createElement("div");
+      box.className = "pv-note-box" + (isActive ? " is-active" : "");
+      box.style.left = Math.round(x - 3) + "px";
+      box.style.top = Math.round(y - 3) + "px";
+      box.style.width = Math.round(w + 6) + "px";
+      box.style.height = Math.round(h + 6) + "px";
+      layer.appendChild(box);
+
+      var marker = doc.createElement("button");
+      marker.type = "button";
+      marker.className = "pv-note-marker" + (isActive ? " is-active" : "");
+      marker.setAttribute("data-note-id", note.id);
+      marker.setAttribute("aria-label", "Пояснение " + (index + 1) + ": " + note.title);
+      marker.textContent = String(index + 1);
+      marker.style.left = Math.round(x + w - 13) + "px";
+      marker.style.top = Math.round(y + 13) + "px";
+      layer.appendChild(marker);
+
+      if (isActive) {
+        var pop = buildPopover(doc, notes, index);
+        layer.appendChild(pop);
+        positionPopover(doc, pop, x, y, w, h);
+      }
+    });
+
+    updateNotesHint();
+  }
+
+  function scheduleLayerRender() {
+    if (!state.notes || renderRaf) return;
+    renderRaf = window.requestAnimationFrame(function () {
+      renderRaf = 0;
+      if (state.notes) renderLayer();
+    });
+  }
+
+  function onLayerClick(event) {
+    event.stopPropagation();
+    event.preventDefault();
+    var target = event.target;
+    while (target && target.id !== "pv-notes-layer") {
+      if (target.getAttribute) {
+        var noteId = target.getAttribute("data-note-id");
+        if (noteId) {
+          activateNote(noteId, { scroll: true });
+          return;
+        }
+        var act = target.getAttribute("data-pop-act");
+        if (act === "close") {
+          clearActiveNote();
+          return;
+        }
+        if (act === "prev" || act === "next") {
+          var notes = annotationsFor(pageById[state.page]);
+          var idx = -1;
+          for (var i = 0; i < notes.length; i++) {
+            if (notes[i].id === activeNoteId) { idx = i; break; }
+          }
+          var nextIdx = idx + (act === "next" ? 1 : -1);
+          if (nextIdx >= 0 && nextIdx < notes.length) {
+            activateNote(notes[nextIdx].id, { scroll: true });
+          }
+          return;
+        }
+      }
+      target = target.parentNode;
+    }
+  }
+
+  function cancelFrameScroll() {
+    if (scrollAnim && scrollWin) {
+      scrollWin.clearTimeout(scrollAnim);
+      scrollWin = null;
+      scrollAnim = 0;
+    }
+  }
+
+  function scrollNoteIntoView(id) {
+    var doc = getFrameDoc();
+    if (!doc) return;
+    var notes = annotationsFor(pageById[state.page]);
+    var note = null;
+    for (var i = 0; i < notes.length; i++) {
+      if (notes[i].id === id) { note = notes[i]; break; }
+    }
+    if (!note) return;
+    var el = null;
+    try { el = doc.querySelector(note.selector); } catch (e) { el = null; }
+    if (!el) return;
+
+    var win = doc.defaultView || window;
+    var rect = el.getBoundingClientRect();
+    var cur = win.scrollY || doc.documentElement.scrollTop || 0;
+    var max = Math.max(0, (doc.documentElement.scrollHeight || doc.body.scrollHeight) - win.innerHeight);
+    var target = Math.max(0, Math.min(rect.top + cur - 110, max));
+
+    cancelFrameScroll();
+
+    var reduced = false;
+    try {
+      reduced = !!(win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) { reduced = false; }
+
+    if (reduced || Math.abs(target - cur) < 2) {
+      win.scrollTo(0, target);
+      scheduleLayerRender();
+      return;
+    }
+
+    var start = cur;
+    var delta = target - cur;
+    var duration = Math.min(520, Math.max(240, Math.abs(delta) * 0.35));
+    var t0 = Date.now();
+    scrollWin = win;
+    (function step() {
+      var p = Math.min(1, (Date.now() - t0) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      win.scrollTo(0, Math.round(start + delta * eased));
+      if (p < 1) {
+        scrollAnim = win.setTimeout(step, 16);
+      } else {
+        scrollAnim = 0;
+        scrollWin = null;
+        scheduleLayerRender();
+      }
+    })();
+  }
+
   /* --- События ----------------------------------------------- */
   modeBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -335,13 +899,52 @@
   reloadBtn.addEventListener("click", function () {
     var page = pageById[state.page];
     var src = resolveSrc(page, state.mode);
-    if (src) loadFrame(src, true);
+    if (src) {
+      resetActiveNote();
+      loadFrame(src, true);
+    }
   });
 
   retryBtn.addEventListener("click", function () {
     var page = pageById[state.page];
     var src = resolveSrc(page, state.mode);
     if (src) loadFrame(src, true);
+  });
+
+  if (notesBtn) {
+    notesBtn.addEventListener("click", function () {
+      state.notes = !state.notes;
+      activeNoteId = null;
+      cancelFrameScroll();
+      persist();
+      syncNotesUI();
+      if (state.notes) notesClose.focus();
+    });
+  }
+
+  if (notesClose) {
+    notesClose.addEventListener("click", function () {
+      state.notes = false;
+      activeNoteId = null;
+      cancelFrameScroll();
+      persist();
+      syncNotesUI();
+      if (!notesBtn.hidden) notesBtn.focus();
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !state.notes) return;
+    var tag = event.target && event.target.tagName ? event.target.tagName : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (activeNoteId) {
+      clearActiveNote();
+    } else if (!notesPanel.hidden) {
+      state.notes = false;
+      persist();
+      syncNotesUI();
+      if (!notesBtn.hidden) notesBtn.focus();
+    }
   });
 
   window.addEventListener("hashchange", function () {

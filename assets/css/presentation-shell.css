@@ -19,7 +19,8 @@
   --danger-soft: #fff0ee;
   --pink: #f4dce6;
   --pink-soft: #fff0ee;
-  --sidebar-w: 224px;
+  --sidebar-w: 276px;
+  --notes-w: 340px;
   --toolbar-h: 64px;
   --font: "Onest", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
 }
@@ -100,12 +101,50 @@ a { color: inherit; }
   color: var(--ink-3);
 }
 
-.catalog {
+.sidebar__scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px 10px 16px;
   scrollbar-width: thin;
+}
+
+.catalog {
+  padding: 14px 10px 12px;
+}
+.catalog:empty { display: none; }
+.insights {
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--line-soft);
+}
+.insights__title {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.insights__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.insight b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.insight p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 .catalog__title {
   padding: 0 8px 8px;
@@ -213,10 +252,11 @@ a { color: inherit; }
 
 .toolbar {
   flex: 0 0 auto;
+  flex-wrap: wrap;
   min-height: var(--toolbar-h);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px 14px;
   padding: 10px 16px 10px 20px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
@@ -283,6 +323,52 @@ a { color: inherit; }
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
+}
+
+.toolbar__notes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.toolbar__notes:hover {
+  border-color: var(--accent-2);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.toolbar__notes[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.toolbar__notes-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.toolbar__notes[aria-pressed="true"] .toolbar__notes-count {
+  background: var(--accent);
+  color: #fff;
 }
 
 .toolbar__reload {
@@ -509,10 +595,157 @@ a { color: inherit; }
   color: var(--accent);
 }
 
+/* --- Панель пояснений ---------------------------------------- */
+.notes-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  width: var(--notes-w);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  box-shadow: -24px 0 50px -38px rgba(39, 36, 45, 0.35);
+}
+.notes-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px 14px 20px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.notes-panel__heading { min-width: 0; }
+.notes-panel__head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.notes-panel__sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.notes-panel__close {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.notes-panel__close:hover {
+  border-color: var(--accent-2);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.notes-panel__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 16px 18px;
+  scrollbar-width: thin;
+}
+.notes-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.note-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.note-card:hover {
+  border-color: var(--accent-2);
+  background: #fbfbff;
+}
+.note-card[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.note-card__num {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.note-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.note-card__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.note-card__text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.notes-hint {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--pink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.notes-panel__foot {
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.notes-panel__foot p { margin: 0; }
+
+@media (min-width: 1201px) {
+  .app.is-notes-open .workspace { margin-right: var(--notes-w); }
+}
+
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  /* Выше панели пояснений (35), но ниже off-canvas сайдбара (40):
+     при открытом меню клик по любой части листа закрывает его. */
+  z-index: 38;
   background: rgba(39, 36, 45, 0.42);
 }
 
@@ -532,8 +765,21 @@ a { color: inherit; }
 .noscript a { color: var(--accent); font-weight: 600; }
 
 /* --- Адаптивность оболочки ---------------------------------- */
+@media (max-width: 1200px) {
+  .notes-panel {
+    top: auto;
+    left: 0;
+    width: 100%;
+    max-height: 62vh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -24px 60px -34px rgba(39, 36, 45, 0.42);
+  }
+}
+
 @media (max-width: 1180px) {
-  .toolbar { gap: 10px; padding: 9px 12px 9px 16px; }
+  .toolbar { gap: 8px 10px; padding: 9px 12px 9px 16px; }
   .toolbar__open { padding: 6px 9px; }
   .stage { padding: 10px; }
 }
@@ -576,6 +822,9 @@ a { color: inherit; }
   .catalog__item,
   .seg button,
   .toolbar__reload,
+  .toolbar__notes,
   .toolbar__open,
+  .notes-panel__close,
+  .note-card,
   .btn { transition: none; }
 }
