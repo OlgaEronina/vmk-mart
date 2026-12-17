@@ -29,6 +29,98 @@
   var pageById = {};
   pages.forEach(function (page) { pageById[page.id] = page; });
 
+  /* --- Пояснения: исходные данные и сохранённые правки ------ */
+  var NOTES_KEY = "presentation:" + (cfg.title || "project") + ":annotations";
+  var originNotes = {};
+  var storedNotes = {};
+  try {
+    storedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}") || {};
+  } catch (e) {
+    storedNotes = {};
+  }
+
+  function noteValid(note) {
+    return !!(note && note.id && note.selector && note.title && note.text);
+  }
+
+  function cloneNote(note) {
+    return {
+      id: String(note.id),
+      selector: String(note.selector),
+      title: String(note.title),
+      text: String(note.text),
+      custom: !!note.custom
+    };
+  }
+
+  pages.forEach(function (page) {
+    var base = (Array.isArray(page.annotations) ? page.annotations : []).filter(noteValid).map(cloneNote);
+    originNotes[page.id] = base.map(function (note) {
+      return { id: note.id, selector: note.selector, title: note.title, text: note.text };
+    });
+
+    var data = storedNotes[page.id] || {};
+    var removed = Array.isArray(data.removed) ? data.removed : [];
+    var overrides = data.overrides && typeof data.overrides === "object" ? data.overrides : {};
+    var custom = Array.isArray(data.custom) ? data.custom : [];
+
+    var list = base.filter(function (note) { return removed.indexOf(note.id) < 0; });
+    list.forEach(function (note) {
+      var o = overrides[note.id];
+      if (!o) return;
+      if (typeof o.title === "string" && o.title) note.title = o.title;
+      if (typeof o.text === "string" && o.text) note.text = o.text;
+    });
+    custom.forEach(function (note) {
+      if (!noteValid(note)) return;
+      var id = String(note.id);
+      if (id.indexOf("custom-") !== 0 || removed.indexOf(id) >= 0) return;
+      if (list.some(function (item) { return item.id === id; })) return;
+      list.push({ id: id, selector: String(note.selector), title: String(note.title), text: String(note.text), custom: true });
+    });
+    page.annotations = list;
+  });
+
+  function persistAnnotations() {
+    var out = {};
+    pages.forEach(function (page) {
+      var base = originNotes[page.id] || [];
+      var baseById = {};
+      base.forEach(function (note) { baseById[note.id] = note; });
+      var notes = (page.annotations || []).filter(noteValid);
+      var overrides = {};
+      var removed = [];
+      var custom = [];
+      var present = {};
+
+      notes.forEach(function (note) {
+        if (note.custom) {
+          custom.push({ id: note.id, selector: note.selector, title: note.title, text: note.text });
+          return;
+        }
+        var orig = baseById[note.id];
+        if (!orig) return;
+        present[note.id] = true;
+        var o = {};
+        if (note.title !== orig.title) o.title = note.title;
+        if (note.text !== orig.text) o.text = note.text;
+        if (o.title !== undefined || o.text !== undefined) overrides[note.id] = o;
+      });
+      base.forEach(function (note) {
+        if (!present[note.id]) removed.push(note.id);
+      });
+
+      if (removed.length || Object.keys(overrides).length || custom.length) {
+        out[page.id] = { overrides: overrides, removed: removed, custom: custom };
+      }
+    });
+
+    try {
+      if (Object.keys(out).length) localStorage.setItem(NOTES_KEY, JSON.stringify(out));
+      else localStorage.removeItem(NOTES_KEY);
+    } catch (e) { /* localStorage может быть недоступен */ }
+  }
+
   /* --- DOM --------------------------------------------------- */
   var app = document.querySelector(".app");
   var catalog = document.getElementById("catalog");
@@ -54,6 +146,18 @@
   var notesSub = document.getElementById("notes-sub");
   var notesList = document.getElementById("notes-list");
   var notesHint = document.getElementById("notes-hint");
+  var notesFoot = document.getElementById("notes-foot");
+  var notesAddBtn = document.getElementById("notes-add-btn");
+  var notesPicker = document.getElementById("notes-picker");
+  var notesPickerError = document.getElementById("notes-picker-error");
+  var notesPickerCancel = document.getElementById("notes-picker-cancel");
+  var notesEditor = document.getElementById("note-editor");
+  var noteEditorHeading = document.getElementById("note-editor-heading");
+  var noteEditorTitle = document.getElementById("note-editor-title");
+  var noteEditorText = document.getElementById("note-editor-text");
+  var noteEditorError = document.getElementById("note-editor-error");
+  var noteEditorCancel = document.getElementById("note-editor-cancel");
+  var noteEditorDelete = document.getElementById("note-editor-delete");
   var segBtns = Array.prototype.slice.call(document.querySelectorAll(".seg [data-mode]"));
   var modeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-mode]"));
   var menuToggle = document.getElementById("menu-toggle");
@@ -303,6 +407,7 @@
     var src = resolveSrc(page, state.mode);
 
     resetActiveNote();
+    closeNotesDrafts();
     syncCatalog();
 
     titleEl.textContent = page.title || page.id;
@@ -368,12 +473,14 @@
   var layerDoc = null;
   var notesListKey = "";
   var notesCss = buildNotesCss();
+  var editorState = null;
+  var picking = false;
+  var pickBoxEl = null;
+  var deleteConfirmTimer = 0;
 
   function annotationsFor(page) {
     if (!page || !page.annotations || !page.annotations.length) return [];
-    return page.annotations.filter(function (note) {
-      return note && note.id && note.selector && note.title && note.text;
-    });
+    return page.annotations.filter(noteValid);
   }
 
   function buildNotesCss() {
@@ -392,9 +499,11 @@
     return [
       fontRules,
       "html.pv-notes-on, html.pv-notes-on body { overflow-x: clip; }",
+      "html.pv-notes-picking, html.pv-notes-picking * { cursor: crosshair !important; }",
       "#pv-notes-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2147481000; pointer-events: none; }",
       "#pv-notes-layer .pv-note-box { position: absolute; box-sizing: border-box; border: 1.5px dashed #5655ec; border-radius: 12px; pointer-events: none; }",
       "#pv-notes-layer .pv-note-box.is-active { border: 2px solid #5655ec; box-shadow: 0 0 0 9999px rgba(39, 36, 45, 0.5); }",
+      "#pv-notes-layer .pv-note-pick { position: absolute; box-sizing: border-box; border: 2px solid #5655ec; border-radius: 8px; background: rgba(105, 111, 229, 0.14); pointer-events: none; }",
       "#pv-notes-layer .pv-note-marker { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #5655ec; color: #fff; font-family: " + ff + "; font-size: 12px; font-weight: 600; line-height: 1; box-shadow: 0 4px 12px rgba(39, 36, 45, 0.3); pointer-events: auto; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }",
       "#pv-notes-layer .pv-note-marker:hover { transform: scale(1.08); }",
       "#pv-notes-layer .pv-note-marker.is-active { box-shadow: 0 0 0 5px rgba(105, 111, 229, 0.3), 0 4px 12px rgba(39, 36, 45, 0.3); }",
@@ -402,7 +511,10 @@
       "#pv-notes-layer .pv-note-pop__head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }",
       "#pv-notes-layer .pv-note-pop__num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #5655ec; color: #fff; font-size: 11.5px; font-weight: 600; line-height: 1; }",
       "#pv-notes-layer .pv-note-pop__of { font-size: 11.5px; font-weight: 500; color: #6f7684; }",
-      "#pv-notes-layer .pv-note-pop__close { margin-left: auto; display: grid; place-items: center; width: 26px; height: 26px; margin-right: -3px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #6f7684; font-family: " + ff + "; font-size: 18px; line-height: 1; cursor: pointer; }",
+      "#pv-notes-layer .pv-note-pop__tools { margin-left: auto; display: flex; align-items: center; gap: 2px; }",
+      "#pv-notes-layer .pv-note-pop__icon { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #6f7684; cursor: pointer; }",
+      "#pv-notes-layer .pv-note-pop__icon:hover { background: #f2f2f2; color: #27242d; }",
+      "#pv-notes-layer .pv-note-pop__close { display: grid; place-items: center; width: 26px; height: 26px; margin-right: -3px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #6f7684; font-family: " + ff + "; font-size: 18px; line-height: 1; cursor: pointer; }",
       "#pv-notes-layer .pv-note-pop__close:hover { background: #f2f2f2; color: #27242d; }",
       "#pv-notes-layer .pv-note-pop__title { display: block; margin-bottom: 5px; font-size: 14.5px; font-weight: 600; line-height: 1.3; color: #27242d; }",
       "#pv-notes-layer .pv-note-pop__text { margin: 0; font-size: 12.5px; line-height: 1.55; color: #424c5c; white-space: pre-line; }",
@@ -425,13 +537,13 @@
 
   function notesAvailable() {
     var page = pageById[state.page];
-    return annotationsFor(page).length > 0 && !!resolveSrc(page, state.mode);
+    return !!page && !!resolveSrc(page, state.mode);
   }
 
   function updateNotesHint() {
     if (!notesHint) return;
     var doc = state.notes && notesAvailable() ? getFrameDoc() : null;
-    var show = !!state.notes && notesAvailable() && !doc && loader.hidden && errorBox.hidden;
+    var show = !!state.notes && notesAvailable() && !doc && loader.hidden && errorBox.hidden && !editorState && !picking;
     notesHint.hidden = !show;
   }
 
@@ -448,19 +560,35 @@
 
   function renderNotesList(notes) {
     notesList.innerHTML = "";
+    if (!notes.length) {
+      var empty = document.createElement("li");
+      empty.className = "notes-empty";
+      var emptyTitle = document.createElement("b");
+      emptyTitle.textContent = "Пока нет пояснений";
+      var emptyText = document.createElement("span");
+      emptyText.textContent = "Нажмите «Добавить пояснение», выберите блок на странице и опишите, что в нём важно.";
+      empty.appendChild(emptyTitle);
+      empty.appendChild(emptyText);
+      notesList.appendChild(empty);
+      syncNoteCards();
+      return;
+    }
     notes.forEach(function (note, index) {
       var item = document.createElement("li");
-      var card = document.createElement("button");
-      card.type = "button";
+      var card = document.createElement("div");
       card.className = "note-card";
       card.setAttribute("data-note-id", note.id);
-      card.setAttribute("aria-label", "Пояснение " + (index + 1) + ": " + note.title);
+
+      var select = document.createElement("button");
+      select.type = "button";
+      select.className = "note-card__select";
+      select.setAttribute("aria-label", "Пояснение " + (index + 1) + ": " + note.title);
 
       var num = document.createElement("span");
       num.className = "note-card__num";
       num.setAttribute("aria-hidden", "true");
       num.textContent = String(index + 1);
-      card.appendChild(num);
+      select.appendChild(num);
 
       var body = document.createElement("span");
       body.className = "note-card__body";
@@ -472,16 +600,218 @@
       text.textContent = note.text;
       body.appendChild(title);
       body.appendChild(text);
-      card.appendChild(body);
+      select.appendChild(body);
 
-      card.addEventListener("click", function () {
+      select.addEventListener("click", function () {
+        if (editorState || picking) return;
         activateNote(note.id, { scroll: true });
       });
 
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "note-card__edit";
+      edit.setAttribute("aria-label", "Редактировать пояснение " + (index + 1));
+      edit.title = "Редактировать";
+      edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      edit.addEventListener("click", function (event) {
+        event.stopPropagation();
+        openEditor({ mode: "edit", id: note.id });
+      });
+
+      card.appendChild(select);
+      card.appendChild(edit);
       item.appendChild(card);
       notesList.appendChild(item);
     });
     syncNoteCards();
+  }
+
+  function findNote(page, id) {
+    var notes = (page && page.annotations) || [];
+    for (var i = 0; i < notes.length; i++) {
+      if (notes[i].id === id) return notes[i];
+    }
+    return null;
+  }
+
+  function resetDeleteConfirm() {
+    if (deleteConfirmTimer) {
+      clearTimeout(deleteConfirmTimer);
+      deleteConfirmTimer = 0;
+    }
+    if (noteEditorDelete) {
+      noteEditorDelete.classList.remove("is-confirming");
+      noteEditorDelete.textContent = "Удалить пояснение";
+    }
+  }
+
+  function showEditorError(message) {
+    if (!noteEditorError) return;
+    noteEditorError.textContent = message || "";
+    noteEditorError.hidden = !message;
+  }
+
+  function removePickingClass() {
+    var doc = layerDoc || getFrameDoc();
+    if (!doc) return;
+    try { doc.documentElement.classList.remove("pv-notes-picking"); } catch (e) { /* документ недоступен */ }
+  }
+
+  function closeNotesDrafts() {
+    editorState = null;
+    picking = false;
+    pickBoxEl = null;
+    resetDeleteConfirm();
+    removePickingClass();
+  }
+
+  function syncNotesChrome() {
+    var editing = !!editorState;
+    var pick = picking;
+    if (notesEditor) notesEditor.hidden = !editing;
+    if (notesPicker) notesPicker.hidden = !pick;
+    if (notesList) notesList.hidden = editing || pick;
+    if (notesFoot) notesFoot.hidden = editing || pick;
+    if (notesAddBtn) notesAddBtn.disabled = !getFrameDoc();
+  }
+
+  function openEditor(opts) {
+    var page = pageById[state.page];
+    if (!page) return;
+    if (!state.notes) {
+      state.notes = true;
+      persist();
+    }
+    picking = false;
+    pickBoxEl = null;
+    removePickingClass();
+    cancelFrameScroll();
+    resetDeleteConfirm();
+    showEditorError("");
+    if (opts && opts.mode === "edit") {
+      var note = findNote(page, opts.id);
+      if (!note) return;
+      editorState = { mode: "edit", id: note.id, selector: note.selector };
+      if (noteEditorHeading) noteEditorHeading.textContent = "Редактировать пояснение";
+      if (noteEditorTitle) noteEditorTitle.value = note.title;
+      if (noteEditorText) noteEditorText.value = note.text;
+      if (noteEditorDelete) noteEditorDelete.hidden = false;
+    } else {
+      editorState = { mode: "new", id: null, selector: opts && opts.selector ? opts.selector : "" };
+      if (noteEditorHeading) noteEditorHeading.textContent = "Новое пояснение";
+      if (noteEditorTitle) noteEditorTitle.value = "";
+      if (noteEditorText) noteEditorText.value = "";
+      if (noteEditorDelete) noteEditorDelete.hidden = true;
+    }
+    activeNoteId = null;
+    syncNotesUI();
+    if (editorState && editorState.mode === "edit") scrollNoteIntoView(editorState.id);
+    window.setTimeout(function () {
+      if (editorState && noteEditorTitle) noteEditorTitle.focus();
+    }, 30);
+  }
+
+  function closeEditor(focus) {
+    if (!editorState) return;
+    var wasMode = editorState.mode;
+    var wasId = editorState.id;
+    editorState = null;
+    resetDeleteConfirm();
+    showEditorError("");
+    syncNotesUI();
+    if (focus) {
+      var target = null;
+      if (wasMode === "edit" && wasId) {
+        target = notesList.querySelector('.note-card[data-note-id="' + wasId + '"] .note-card__edit');
+      }
+      if (!target && notesAddBtn) target = notesAddBtn;
+      if (target) target.focus();
+    }
+  }
+
+  function startPick() {
+    var doc = getFrameDoc();
+    if (!state.notes || editorState || !doc) return;
+    activeNoteId = null;
+    cancelFrameScroll();
+    picking = true;
+    pickBoxEl = null;
+    if (notesPickerError) notesPickerError.hidden = true;
+    syncNotesUI();
+    if (notesPickerCancel) notesPickerCancel.focus();
+  }
+
+  function cancelPick(focus) {
+    if (!picking) return;
+    picking = false;
+    pickBoxEl = null;
+    removePickingClass();
+    syncNotesUI();
+    if (focus && notesAddBtn) notesAddBtn.focus();
+  }
+
+  function pickableElement(doc, target) {
+    var el = target;
+    while (el && el.nodeType !== 1) el = el.parentNode;
+    if (!el || el === doc.documentElement || el === doc.body) return null;
+    var tag = el.tagName ? el.tagName.toUpperCase() : "";
+    if (tag === "HTML" || tag === "BODY" || tag === "HEAD" || tag === "META" || tag === "LINK" ||
+        tag === "STYLE" || tag === "SCRIPT" || tag === "NOSCRIPT") return null;
+    if (el.id === "pv-notes-layer" || el.id === "pv-notes-style") return null;
+    var layer = doc.getElementById("pv-notes-layer");
+    if (layer && layer.contains(el)) return null;
+    return el;
+  }
+
+  function cssPath(el, doc) {
+    if (el.id && /^[A-Za-z][A-Za-z0-9_-]*$/.test(el.id)) {
+      try {
+        if (doc.querySelectorAll("#" + el.id).length === 1) return "#" + el.id;
+      } catch (e) { /* некорректный id */ }
+    }
+    var parts = [];
+    var node = el;
+    while (node && node.nodeType === 1 && node !== doc.documentElement) {
+      if (node.id && /^[A-Za-z][A-Za-z0-9_-]*$/.test(node.id)) {
+        try {
+          if (doc.querySelectorAll("#" + node.id).length === 1) {
+            parts.unshift("#" + node.id);
+            break;
+          }
+        } catch (e2) { /* некорректный id */ }
+      }
+      var tag = node.tagName.toLowerCase();
+      var parent = node.parentNode;
+      if (!parent || !parent.children) {
+        parts.unshift(tag);
+        break;
+      }
+      var index = 1;
+      var count = 0;
+      for (var i = 0; i < parent.children.length; i++) {
+        if (parent.children[i].tagName === node.tagName) {
+          count++;
+          if (parent.children[i] === node) index = count;
+        }
+      }
+      parts.unshift(count > 1 ? tag + ":nth-of-type(" + index + ")" : tag);
+      node = parent;
+    }
+    return parts.join(" > ");
+  }
+
+  function finishPick(doc, el) {
+    var selector = cssPath(el, doc);
+    var ok = false;
+    try { ok = !!selector && doc.querySelector(selector) === el; } catch (e) { ok = false; }
+    if (!ok) {
+      if (notesPickerError) notesPickerError.hidden = false;
+      return;
+    }
+    picking = false;
+    pickBoxEl = null;
+    removePickingClass();
+    openEditor({ mode: "new", selector: selector });
   }
 
   function syncNotesUI() {
@@ -507,14 +837,20 @@
     notesSub.textContent = (page.title || "") + " · " + notes.length + " " +
       plural(notes.length, ["пояснение", "пояснения", "пояснений"]);
 
-    /* Список пересобираем только при смене страницы или набора пояснений —
+    syncNotesChrome();
+
+    /* Список пересобираем только при смене страницы или набора/текста пояснений —
        так клик по карточке не теряет фокус клавиатуры. */
-    var listKey = state.page + "|" + notes.map(function (note) { return note.id; }).join(",");
-    if (listKey !== notesListKey) {
-      notesListKey = listKey;
-      renderNotesList(notes);
-    } else {
-      syncNoteCards();
+    var listKey = state.page + "|" + notes.map(function (note) {
+      return note.id + "\u0001" + note.title + "\u0001" + note.text;
+    }).join("\u0002");
+    if (!editorState && !picking) {
+      if (listKey !== notesListKey) {
+        notesListKey = listKey;
+        renderNotesList(notes);
+      } else {
+        syncNoteCards();
+      }
     }
     renderLayer();
   }
@@ -551,15 +887,48 @@
     if (!doc) return;
     try {
       doc.documentElement.classList.remove("pv-notes-on");
+      doc.documentElement.classList.remove("pv-notes-picking");
       var layer = doc.getElementById("pv-notes-layer");
       if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
     } catch (e) { /* документ уже заменён */ }
     layerDoc = null;
+    pickBoxEl = null;
   }
 
   function watchNotesFrame(win, doc) {
+    doc.addEventListener("mousemove", function (event) {
+      if (!picking) return;
+      var layer = doc.getElementById("pv-notes-layer");
+      if (!layer) return;
+      var el = pickableElement(doc, event.target);
+      if (!el) {
+        if (pickBoxEl) pickBoxEl.style.display = "none";
+        return;
+      }
+      var rect = el.getBoundingClientRect();
+      var sx = win.scrollX || doc.documentElement.scrollLeft || 0;
+      var sy = win.scrollY || doc.documentElement.scrollTop || 0;
+      if (!pickBoxEl || pickBoxEl.parentNode !== layer) {
+        pickBoxEl = doc.createElement("div");
+        pickBoxEl.className = "pv-note-pick";
+        layer.appendChild(pickBoxEl);
+      }
+      pickBoxEl.style.display = "block";
+      pickBoxEl.style.left = Math.round(rect.left + sx - 2) + "px";
+      pickBoxEl.style.top = Math.round(rect.top + sy - 2) + "px";
+      pickBoxEl.style.width = Math.round(rect.width + 4) + "px";
+      pickBoxEl.style.height = Math.round(rect.height + 4) + "px";
+    });
     doc.addEventListener("click", function (event) {
-      if (!activeNoteId) return;
+      if (!picking) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      var el = pickableElement(doc, event.target);
+      if (el) finishPick(doc, el);
+    }, true);
+    doc.addEventListener("click", function (event) {
+      if (picking || editorState || !activeNoteId) return;
       var layer = doc.getElementById("pv-notes-layer");
       var target = event.target;
       if (layer && target && (target === layer || layer.contains(target))) return;
@@ -568,13 +937,30 @@
     doc.addEventListener("load", scheduleLayerRender, true);
     win.addEventListener("resize", scheduleLayerRender);
     win.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && activeNoteId) {
+      if (event.key !== "Escape") return;
+      if (editorState) {
+        event.preventDefault();
+        closeEditor(true);
+        return;
+      }
+      if (picking) {
+        event.preventDefault();
+        cancelPick(true);
+        return;
+      }
+      if (activeNoteId) {
         event.preventDefault();
         clearActiveNote();
       }
     });
-    win.addEventListener("wheel", cancelFrameScroll, { passive: true });
-    win.addEventListener("touchstart", cancelFrameScroll, { passive: true });
+    win.addEventListener("wheel", function () {
+      if (picking) return;
+      cancelFrameScroll();
+    }, { passive: true });
+    win.addEventListener("touchstart", function () {
+      if (picking) return;
+      cancelFrameScroll();
+    }, { passive: true });
   }
 
   function clearActiveNote() {
@@ -672,13 +1058,26 @@
     of.textContent = "Пояснение " + (index + 1) + " из " + notes.length;
     head.appendChild(of);
 
+    var tools = doc.createElement("div");
+    tools.className = "pv-note-pop__tools";
+
+    var editBtn = doc.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "pv-note-pop__icon";
+    editBtn.setAttribute("data-pop-act", "edit");
+    editBtn.setAttribute("aria-label", "Редактировать пояснение");
+    editBtn.title = "Редактировать";
+    editBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    tools.appendChild(editBtn);
+
     var close = doc.createElement("button");
     close.type = "button";
     close.className = "pv-note-pop__close";
     close.setAttribute("data-pop-act", "close");
     close.setAttribute("aria-label", "Закрыть пояснение");
     close.textContent = "×";
-    head.appendChild(close);
+    tools.appendChild(close);
+    head.appendChild(tools);
 
     pop.appendChild(head);
 
@@ -743,8 +1142,16 @@
     var win = doc.defaultView || window;
     var layer = ensureLayer(win, doc);
     layer.innerHTML = "";
+    pickBoxEl = null;
+
+    if (picking) {
+      doc.documentElement.classList.add("pv-notes-picking");
+      return;
+    }
+    doc.documentElement.classList.remove("pv-notes-picking");
 
     var notes = annotationsFor(pageById[state.page]);
+    var editing = !!editorState;
     var sx = win.scrollX || doc.documentElement.scrollLeft || 0;
     var sy = win.scrollY || doc.documentElement.scrollTop || 0;
 
@@ -759,7 +1166,7 @@
       var y = rect.top + sy;
       var w = rect.width;
       var h = rect.height;
-      var isActive = note.id === activeNoteId;
+      var isActive = note.id === activeNoteId || (editing && note.id === editorState.id);
 
       var box = doc.createElement("div");
       box.className = "pv-note-box" + (isActive ? " is-active" : "");
@@ -769,13 +1176,15 @@
       box.style.height = Math.round(h + 6) + "px";
       layer.appendChild(box);
 
+      if (editing) return;
+
       var marker = doc.createElement("button");
       marker.type = "button";
       marker.className = "pv-note-marker" + (isActive ? " is-active" : "");
       marker.setAttribute("data-note-id", note.id);
       marker.setAttribute("aria-label", "Пояснение " + (index + 1) + ": " + note.title);
       marker.textContent = String(index + 1);
-      marker.style.left = Math.round(x + w - 13) + "px";
+      marker.style.left = Math.round(Math.max(sx + 4, Math.min(x + w - 13, sx + (win.innerWidth || 1280) - 30))) + "px";
       marker.style.top = Math.round(y + 13) + "px";
       layer.appendChild(marker);
 
@@ -785,6 +1194,23 @@
         positionPopover(doc, pop, x, y, w, h);
       }
     });
+
+    if (editing && editorState.mode === "new" && editorState.selector) {
+      var draftEl = null;
+      try { draftEl = doc.querySelector(editorState.selector); } catch (e) { draftEl = null; }
+      if (draftEl) {
+        var dr = draftEl.getBoundingClientRect();
+        if (dr.width || dr.height) {
+          var dbox = doc.createElement("div");
+          dbox.className = "pv-note-box is-active";
+          dbox.style.left = Math.round(dr.left + sx - 3) + "px";
+          dbox.style.top = Math.round(dr.top + sy - 3) + "px";
+          dbox.style.width = Math.round(dr.width + 6) + "px";
+          dbox.style.height = Math.round(dr.height + 6) + "px";
+          layer.appendChild(dbox);
+        }
+      }
+    }
 
     updateNotesHint();
   }
@@ -811,6 +1237,10 @@
         var act = target.getAttribute("data-pop-act");
         if (act === "close") {
           clearActiveNote();
+          return;
+        }
+        if (act === "edit") {
+          if (activeNoteId) openEditor({ mode: "edit", id: activeNoteId });
           return;
         }
         if (act === "prev" || act === "next") {
@@ -901,6 +1331,7 @@
     var src = resolveSrc(page, state.mode);
     if (src) {
       resetActiveNote();
+      closeNotesDrafts();
       loadFrame(src, true);
     }
   });
@@ -916,6 +1347,7 @@
       state.notes = !state.notes;
       activeNoteId = null;
       cancelFrameScroll();
+      closeNotesDrafts();
       persist();
       syncNotesUI();
       if (state.notes) notesClose.focus();
@@ -927,19 +1359,125 @@
       state.notes = false;
       activeNoteId = null;
       cancelFrameScroll();
+      closeNotesDrafts();
       persist();
       syncNotesUI();
       if (!notesBtn.hidden) notesBtn.focus();
     });
   }
 
+  if (notesAddBtn) {
+    notesAddBtn.addEventListener("click", startPick);
+  }
+
+  if (notesPickerCancel) {
+    notesPickerCancel.addEventListener("click", function () { cancelPick(true); });
+  }
+
+  if (notesEditor) {
+    notesEditor.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!editorState) return;
+      var page = pageById[state.page];
+      if (!page) return;
+      var title = noteEditorTitle ? noteEditorTitle.value.trim() : "";
+      var text = noteEditorText ? noteEditorText.value.trim() : "";
+      if (!title) {
+        showEditorError("Введите заголовок пояснения.");
+        if (noteEditorTitle) noteEditorTitle.focus();
+        return;
+      }
+      if (!text) {
+        showEditorError("Введите текст пояснения.");
+        if (noteEditorText) noteEditorText.focus();
+        return;
+      }
+
+      var savedId = editorState.id;
+      if (editorState.mode === "edit") {
+        var note = findNote(page, editorState.id);
+        if (note) {
+          note.title = title;
+          note.text = text;
+        }
+      } else {
+        savedId = "custom-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+        page.annotations.push({
+          id: savedId,
+          selector: editorState.selector,
+          title: title,
+          text: text,
+          custom: true
+        });
+      }
+
+      editorState = null;
+      resetDeleteConfirm();
+      showEditorError("");
+      persistAnnotations();
+      activeNoteId = savedId;
+      syncNotesUI();
+      scrollNoteIntoView(savedId);
+      window.setTimeout(function () {
+        var editBtn = notesList.querySelector('.note-card[data-note-id="' + savedId + '"] .note-card__edit');
+        if (editBtn) editBtn.focus();
+      }, 80);
+    });
+  }
+
+  if (noteEditorCancel) {
+    noteEditorCancel.addEventListener("click", function () { closeEditor(true); });
+  }
+
+  if (noteEditorTitle) {
+    noteEditorTitle.addEventListener("input", function () { showEditorError(""); });
+  }
+  if (noteEditorText) {
+    noteEditorText.addEventListener("input", function () { showEditorError(""); });
+  }
+
+  if (noteEditorDelete) {
+    noteEditorDelete.addEventListener("click", function () {
+      if (!editorState || editorState.mode !== "edit") return;
+      if (!noteEditorDelete.classList.contains("is-confirming")) {
+        noteEditorDelete.classList.add("is-confirming");
+        noteEditorDelete.textContent = "Нажмите ещё раз, чтобы удалить";
+        if (deleteConfirmTimer) clearTimeout(deleteConfirmTimer);
+        deleteConfirmTimer = window.setTimeout(resetDeleteConfirm, 3000);
+        return;
+      }
+      var page = pageById[state.page];
+      var id = editorState.id;
+      if (page && page.annotations) {
+        page.annotations = page.annotations.filter(function (note) { return note.id !== id; });
+      }
+      if (activeNoteId === id) activeNoteId = null;
+      closeNotesDrafts();
+      showEditorError("");
+      persistAnnotations();
+      syncNotesUI();
+      if (notesAddBtn) notesAddBtn.focus();
+    });
+  }
+
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape" || !state.notes) return;
+    if (editorState) {
+      event.preventDefault();
+      closeEditor(true);
+      return;
+    }
+    if (picking) {
+      event.preventDefault();
+      cancelPick(true);
+      return;
+    }
     var tag = event.target && event.target.tagName ? event.target.tagName : "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (activeNoteId) {
       clearActiveNote();
     } else if (!notesPanel.hidden) {
+      closeNotesDrafts();
       state.notes = false;
       persist();
       syncNotesUI();

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/img/Vector.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/onest.css">
-<link rel="stylesheet" href="assets/css/presentation-shell.css?v=9">
+<link rel="stylesheet" href="assets/css/presentation-shell.css?v=10">
 </head>
 <body class="app">
 
@@ -124,11 +124,40 @@
     </button>
   </header>
   <div class="notes-panel__scroll">
+    <div class="notes-picker" id="notes-picker" hidden>
+      <b class="notes-picker__title">Выберите блок на странице</b>
+      <p class="notes-picker__text">Наведите курсор на нужный блок в макете и кликните по нему — затем опишите, что здесь важно.</p>
+      <p class="notes-picker__error" id="notes-picker-error" role="alert" hidden>Не удалось определить блок. Попробуйте выбрать другой элемент.</p>
+      <button class="btn btn--ghost notes-picker__cancel" id="notes-picker-cancel" type="button">Отменить выбор</button>
+    </div>
+
     <ol class="notes-list" id="notes-list"></ol>
     <p class="notes-hint" id="notes-hint" hidden>Подсветка блоков на странице работает в опубликованной версии и через локальный сервер. При открытии из файла доступен только список пояснений.</p>
+
+    <form class="note-editor" id="note-editor" hidden novalidate>
+      <h3 class="note-editor__heading" id="note-editor-heading">Новое пояснение</h3>
+      <label class="note-editor__field">
+        <span>Заголовок</span>
+        <input type="text" id="note-editor-title" maxlength="90" autocomplete="off" placeholder="О чём блок">
+      </label>
+      <label class="note-editor__field">
+        <span>Текст</span>
+        <textarea id="note-editor-text" rows="6" maxlength="700" placeholder="Что важно в этом блоке и почему"></textarea>
+      </label>
+      <p class="note-editor__error" id="note-editor-error" role="alert" hidden></p>
+      <div class="note-editor__actions">
+        <button class="btn btn--primary" id="note-editor-save" type="submit">Сохранить</button>
+        <button class="btn btn--ghost" id="note-editor-cancel" type="button">Отмена</button>
+      </div>
+      <button class="note-editor__delete" id="note-editor-delete" type="button" hidden>Удалить пояснение</button>
+    </form>
   </div>
-  <footer class="notes-panel__foot">
-    <p>Нажмите на пояснение — страница прокрутится к нужному блоку и подсветит его.</p>
+  <footer class="notes-panel__foot" id="notes-foot">
+    <button class="notes-add" id="notes-add-btn" type="button">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить пояснение
+    </button>
+    <p>Нажмите на пояснение — страница прокрутится к блоку и подсветит его. Карандаш открывает редактирование.</p>
   </footer>
 </aside>
 
@@ -139,7 +168,7 @@
   </div>
 </noscript>
 
-<script src="presentation.config.js?v=3"></script>
-<script src="assets/js/presentation-shell.js?v=10"></script>
+<script src="presentation.config.js?v=4"></script>
+<script src="assets/js/presentation-shell.js?v=11"></script>
 </body>
 </html>

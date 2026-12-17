@@ -543,8 +543,101 @@ button { border: 0; background: none; cursor: pointer; }
 .panel__actions { display: flex; flex-direction: column; gap: 10px; }
 .panel__actions .btn { white-space: nowrap; padding: 0 12px; font-size: 14.5px; }
 
+/* --- Товары для похорон ------------------------------------- */
+.products { background: var(--paper); padding: 80px 0 84px; }
+.products__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 48px;
+}
+.products__intro { max-width: 720px; }
+.products__lead {
+  margin-top: 16px;
+  max-width: 62ch;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.products__all {
+  flex: none;
+  width: auto;
+  height: 54px;
+  padding: 0 28px;
+  gap: 12px;
+  white-space: nowrap;
+}
+.products__list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 34px;
+}
+.products__list > li { display: flex; }
+.product-tile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 178px;
+  padding: 18px 20px 20px;
+  border-radius: 2px;
+  background: var(--bg);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.product-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+.product-tile__num {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink-4);
+  transition: color 0.2s ease;
+}
+.product-tile__arr {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease, stroke 0.2s ease;
+}
+.product-tile__name {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+.product-tile__desc {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  transition: color 0.2s ease;
+}
+.product-tile:hover,
+.product-tile:focus-visible { background: var(--ink); }
+.product-tile:hover .product-tile__name,
+.product-tile:focus-visible .product-tile__name { color: #fff; }
+.product-tile:hover .product-tile__desc,
+.product-tile:focus-visible .product-tile__desc { color: rgba(255, 255, 255, 0.68); }
+.product-tile:hover .product-tile__num,
+.product-tile:focus-visible .product-tile__num { color: rgba(255, 255, 255, 0.6); }
+.product-tile:hover .product-tile__arr,
+.product-tile:focus-visible .product-tile__arr { stroke: #fff; transform: translateX(4px); }
+.products__note { margin-top: 18px; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+
 /* --- Транспорт ---------------------------------------------- */
-.transport { padding: 4px 0 108px; }
+.transport { padding: 78px 0 94px; }
 .cars {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -595,6 +688,88 @@ button { border: 0; background: none; cursor: pointer; }
   color: var(--ink-2);
 }
 .car li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+/* --- Частые вопросы ----------------------------------------- */
+.faq { background: var(--paper); padding: 92px 0 96px; }
+.faq__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: 72px;
+  align-items: start;
+}
+.faq__lead {
+  margin-top: 16px;
+  max-width: 34ch;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.faq__phone {
+  display: inline-block;
+  margin-top: 26px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 31px;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.faq__phone:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.faq__when { margin-top: 4px; font-size: 14px; color: var(--ink-3); }
+.faq__list { border-bottom: 1px solid var(--line); }
+.faq__item { border-top: 1px solid var(--line); }
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 19px 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary:hover { color: var(--ink-2); }
+.faq__mark {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(17, 17, 17, 0.22);
+  border-radius: 50%;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.faq__mark::before,
+.faq__mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: translate(-50%, -50%);
+  transition: transform 0.22s ease, background 0.2s ease;
+}
+.faq__mark::after { transform: translate(-50%, -50%) rotate(90deg); }
+.faq__item[open] .faq__mark { background: var(--ink); border-color: var(--ink); }
+.faq__item[open] .faq__mark::before,
+.faq__item[open] .faq__mark::after { background: #fff; }
+.faq__item[open] .faq__mark::after { transform: translate(-50%, -50%) rotate(0deg); }
+.faq__a { overflow: hidden; }
+.faq__a p {
+  max-width: 64ch;
+  padding: 0 48px 22px 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
 
 /* --- Контакты ----------------------------------------------- */
 .contacts { background: var(--dark); color: #fff; padding: 92px 0 88px; }

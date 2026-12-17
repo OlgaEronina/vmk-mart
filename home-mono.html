@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="assets/css/mono.css?v=2">
+<link rel="stylesheet" href="assets/css/mono.css?v=3">
 </head>
 <body data-title="«Март» — ритуальные услуги в {in}">
 
@@ -102,7 +102,7 @@
             <path d="m12 5 7 7-7 7"/>
           </svg>
         </a>
-        <a href="#catalog">
+        <a href="#products">
           <span class="quick__t">Ритуальные товары</span>
           <svg class="quick__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M5 12h14"/>
@@ -309,6 +309,62 @@
     </div>
   </section>
 
+  <!-- ================= ТОВАРЫ ================= -->
+  <section class="products" id="products" aria-labelledby="products-title">
+    <div class="wrap">
+      <div class="products__head">
+        <div class="products__intro">
+          <h2 class="section-title" id="products-title">Товары для похорон</h2>
+          <p class="products__lead">«Март» не только организует похороны, но и помогает подобрать всё необходимое: гроб, венок, крест, одежду и ритуальные принадлежности. Товары можно заказать вместе с организацией похорон или отдельно.</p>
+        </div>
+        <a class="btn btn--dark products__all" href="catalog.html">
+          Перейти в каталог
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <ul class="products__list">
+        <li>
+          <a class="product-tile" href="catalog.html">
+            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">01</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            <span class="product-tile__name">Гробы</span>
+            <span class="product-tile__desc">Деревянные, обитые тканью и лакированные</span>
+          </a>
+        </li>
+        <li>
+          <a class="product-tile" href="catalog.html">
+            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">02</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            <span class="product-tile__name">Венки и ленты</span>
+            <span class="product-tile__desc">Траурные венки с лентой и надписью</span>
+          </a>
+        </li>
+        <li>
+          <a class="product-tile" href="catalog.html">
+            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">03</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            <span class="product-tile__name">Кресты и таблички</span>
+            <span class="product-tile__desc">Деревянные и металлические кресты</span>
+          </a>
+        </li>
+        <li>
+          <a class="product-tile" href="catalog.html">
+            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">04</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            <span class="product-tile__name">Предметы одежды</span>
+            <span class="product-tile__desc">Комплекты одежды для погребения</span>
+          </a>
+        </li>
+        <li>
+          <a class="product-tile" href="catalog.html">
+            <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">05</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            <span class="product-tile__name">Ритуальные принадлежности</span>
+            <span class="product-tile__desc">Подушки, покрывала, урны и другое</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="products__note">Полный каталог с ценами и наличием — на отдельной странице.</p>
+    </div>
+  </section>
+
   <!-- ================= ТРАНСПОРТ ================= -->
   <section class="transport" id="transport">
     <div class="wrap">
@@ -361,6 +417,93 @@
             <li>Бактерицидная лампа</li>
           </ul>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ЧАСТЫЕ ВОПРОСЫ ================= -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq__grid">
+      <div class="faq__intro">
+        <h2 class="section-title" id="faq-title">Частые вопросы</h2>
+        <p class="faq__lead">Собрали то, что чаще всего спрашивают в первые часы. Если ответа нет — позвоните: дежурный диспетчер на связи круглосуточно.</p>
+        <a class="faq__phone" href="tel:+78162700008" data-city-tel data-city-phone>8 (8162) 70-00-08</a>
+        <p class="faq__when" data-city-hours>круглосуточно, без выходных</p>
+      </div>
+
+      <div class="faq__list">
+        <details class="faq__item" open>
+          <summary>
+            <span>Сколько времени занимает организация похорон?</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <div class="faq__a">
+            <p>Обычно 2–3 дня: столько нужно на документы и подготовку. Если обстоятельства позволяют, дату можно сдвинуть — обсудим это с вами.</p>
+          </div>
+        </details>
+        <details class="faq__item">
+          <summary>
+            <span>Вы работаете ночью и в праздники?</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <div class="faq__a">
+            <p>Да, дежурная служба отвечает круглосуточно, включая выходные и праздничные дни. Выезд возможен в любое время.</p>
+          </div>
+        </details>
+        <details class="faq__item">
+          <summary>
+            <span>Что делать, если смерть произошла в больнице?</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <div class="faq__a">
+            <p>Скорая и полиция не нужны. Уточните в отделении, в какой морг направят тело, и позвоните нам — заберём и оформим документы.</p>
+          </div>
+        </details>
+        <details class="faq__item">
+          <summary>
+            <span>Можно ли перевезти тело в другой город?</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <div class="faq__a">
+            <p>Да. Организуем перевозку по России: документы, транспорт, сопровождающий. Стоимость зависит от расстояния — рассчитаем до выезда.</p>
+          </div>
+        </details>
+        <details class="faq__item">
+          <summary>
+            <span>Нужно ли платить, если мы потом закажем похороны у вас?</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <div class="faq__a">
+            <p>Перевозка по городу входит в комплекс организации похорон. Если вы заказываете похороны у нас, отдельно за неё не платите.</p>
+          </div>
+        </details>
+        <details class="faq__item">
+          <summary>
+            <span>Что делать, если денег сейчас нет?</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <div class="faq__a">
+            <p>Расскажем о компенсации на погребение и гарантированном перечне услуг. Можно выбрать минимальный комплекс и дополнить его позже.</p>
+          </div>
+        </details>
+        <details class="faq__item">
+          <summary>
+            <span>Можно ли организовать похороны дистанционно?</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <div class="faq__a">
+            <p>Да. Если вы находитесь в другом городе, оформим договор по телефону и почте, а на месте всё сделает наш сотрудник. Перевозку организуем тоже мы.</p>
+          </div>
+        </details>
+        <details class="faq__item">
+          <summary>
+            <span>Через сколько после похорон можно ставить памятник?</span>
+            <i class="faq__mark" aria-hidden="true"></i>
+          </summary>
+          <div class="faq__a">
+            <p>Обычно через 6–12 месяцев, когда грунт осядет. Но заказать и изготовить можно раньше — установим, когда участок будет готов.</p>
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -469,7 +612,9 @@
         <h3>Разделы</h3>
         <a href="#help">Что делать в первые часы</a>
         <a href="#services">Услуги и цены</a>
+        <a href="#products">Товары</a>
         <a href="#transport">Транспорт</a>
+        <a href="#faq">Частые вопросы</a>
         <a href="#contacts">Контакты</a>
       </div>
     </div>
