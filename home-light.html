@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Onest:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/light.css">
+<link rel="stylesheet" href="assets/css/light.css?v=2">
 </head>
 <body data-title="«Март» — ритуальные услуги в {in}">
 
@@ -124,7 +124,7 @@
           <span class="pillar__t">Перевозка тела в морг</span>
           <svg class="pillar__arr" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
         </a>
-        <a class="pillar" href="#services">
+        <a class="pillar" href="#products">
           <span class="pillar__t">Ритуальные товары</span>
           <svg class="pillar__arr" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
         </a>
@@ -406,6 +406,84 @@
     </div>
   </section>
 
+  <!-- ================= ТОВАРЫ ДЛЯ ПОХОРОН ================= -->
+  <section class="products" id="products" aria-labelledby="products-title">
+    <div class="wrap">
+      <h2 class="sec-title" id="products-title">Товары для похорон</h2>
+      <p class="sec-lead">«Март» не только организует похороны, но и помогает подобрать всё необходимое: гроб, венок, крест, одежду и ритуальные принадлежности. Товары можно заказать вместе с организацией похорон или отдельно.</p>
+
+      <ul class="products__list">
+        <li>
+          <a class="product-tile" href="catalog.html#groby">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/coffins.webp" alt="Гроб из тёмного лакированного дерева" width="622" height="360" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">01</span><svg class="product-tile__arr" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+              <span class="product-tile__name">Гробы</span>
+              <span class="product-tile__desc">Деревянные, обитые тканью и лакированные</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="product-tile" href="catalog.html#venki">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/wreaths.webp" alt="Траурный венок из белых цветов и зелени" width="287" height="480" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">02</span><svg class="product-tile__arr" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+              <span class="product-tile__name">Венки и ленты</span>
+              <span class="product-tile__desc">Траурные венки с лентой и надписью</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="product-tile" href="catalog.html#kresty">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/crosses.webp" alt="Резной деревянный крест" width="210" height="480" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">03</span><svg class="product-tile__arr" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+              <span class="product-tile__name">Кресты и таблички</span>
+              <span class="product-tile__desc">Деревянные и металлические кресты</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="product-tile" href="catalog.html#odezhda">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/clothes.webp" alt="Белая льняная рубаха для погребения" width="560" height="362" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">04</span><svg class="product-tile__arr" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+              <span class="product-tile__name">Предметы одежды</span>
+              <span class="product-tile__desc">Комплекты одежды для погребения</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="product-tile" href="catalog.html#prinadlezhnosti">
+            <span class="product-tile__media">
+              <img src="assets/img/catalog/urn.webp" alt="Бронзовая урна для праха на мраморном основании" width="383" height="480" loading="lazy">
+            </span>
+            <span class="product-tile__body">
+              <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">05</span><svg class="product-tile__arr" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+              <span class="product-tile__name">Ритуальные принадлежности</span>
+              <span class="product-tile__desc">Подушки, покрывала, урны и другое</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="products__more">
+        <a class="btn btn--brand btn--lg" href="catalog.html">
+          Перейти в каталог
+          <svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= ТРАНСПОРТ ================= -->
   <section class="transport" id="transport">
     <div class="wrap">
@@ -461,47 +539,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ================= КОНТАКТЫ ================= -->
-  <section class="contacts" id="contacts">
-    <div class="wrap">
-      <h2 class="sec-title">Контакты</h2>
-      <div class="contacts__grid">
-        <div class="contacts__info">
-          <div class="addr-main">
-            <p class="addr-main__city" data-city-name>Великий Новгород</p>
-            <p class="addr-main__v" data-city-address>пр. А. Корсунова, 38, корп. 4</p>
-            <a class="addr-main__phone" href="tel:+78162700008" data-city-phone>8 (8162) 70-00-08</a>
-            <p class="addr-main__when" data-city-hours>круглосуточно, без выходных</p>
-          </div>
-
-          <div class="addr-row" data-cities="nov">
-            <div class="addr">
-              <p class="addr__v">ул. Ломоносова, 27, кор. 2</p>
-              <a class="addr__map" href="https://yandex.ru/maps/?text=%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9B%D0%BE%D0%BC%D0%BE%D0%BD%D0%BE%D1%81%D0%BE%D0%B2%D0%B0%2C%2027" target="_blank" rel="noopener">в картах Яндекса ↗</a>
-            </div>
-            <div class="addr">
-              <p class="addr__v">ул. Зелинского, 11</p>
-              <a class="addr__map" href="https://yandex.ru/maps/?text=%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%97%D0%B5%D0%BB%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%2C%2011" target="_blank" rel="noopener">в картах Яндекса ↗</a><br>
-              <a class="addr__phone" href="tel:+79116006535">+7 911 600 65 35</a>
-            </div>
-          </div>
-
-          <p class="contacts__mail">Электронная почта<br><a href="mailto:mart053@yandex.ru">mart053@yandex.ru</a></p>
-        </div>
-
-        <div class="contacts__map">
-          <iframe
-            src="https://yandex.ru/map-widget/v1/?ll=31.231374%2C58.549296&z=16&pt=31.231374%2C58.549296%2Cpm2blm&lang=ru_RU"
-            title="Яндекс Карта — Великий Новгород, пр. А. Корсунова, 38, корп. 4"
-            loading="lazy"
-            allowfullscreen
-            referrerpolicy="no-referrer-when-downgrade"></iframe>
-        </div>
-      </div>
-    </div>
-  </section>
-
 
   <!-- ================= ЧАСТО ЗАДАВАЕМЫЕ ВОПРОСЫ ================= -->
   <section class="faq" id="faq">
@@ -583,6 +620,48 @@
       </div>
     </div>
   </section>
+
+  <!-- ================= КОНТАКТЫ ================= -->
+  <section class="contacts" id="contacts">
+    <div class="wrap">
+      <h2 class="sec-title">Контакты</h2>
+      <div class="contacts__grid">
+        <div class="contacts__info">
+          <div class="addr-main">
+            <p class="addr-main__city" data-city-name>Великий Новгород</p>
+            <p class="addr-main__v" data-city-address>пр. А. Корсунова, 38, корп. 4</p>
+            <a class="addr-main__phone" href="tel:+78162700008" data-city-phone>8 (8162) 70-00-08</a>
+            <p class="addr-main__when" data-city-hours>круглосуточно, без выходных</p>
+          </div>
+
+          <div class="addr-row" data-cities="nov">
+            <div class="addr">
+              <p class="addr__v">ул. Ломоносова, 27, кор. 2</p>
+              <a class="addr__map" href="https://yandex.ru/maps/?text=%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9B%D0%BE%D0%BC%D0%BE%D0%BD%D0%BE%D1%81%D0%BE%D0%B2%D0%B0%2C%2027" target="_blank" rel="noopener">в картах Яндекса ↗</a>
+            </div>
+            <div class="addr">
+              <p class="addr__v">ул. Зелинского, 11</p>
+              <a class="addr__map" href="https://yandex.ru/maps/?text=%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%97%D0%B5%D0%BB%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%2C%2011" target="_blank" rel="noopener">в картах Яндекса ↗</a><br>
+              <a class="addr__phone" href="tel:+79116006535">+7 911 600 65 35</a>
+            </div>
+          </div>
+
+          <p class="contacts__mail">Электронная почта<br><a href="mailto:mart053@yandex.ru">mart053@yandex.ru</a></p>
+        </div>
+
+        <div class="contacts__map">
+          <iframe
+            src="https://yandex.ru/map-widget/v1/?ll=31.231374%2C58.549296&z=16&pt=31.231374%2C58.549296%2Cpm2blm&lang=ru_RU"
+            title="Яндекс Карта — Великий Новгород, пр. А. Корсунова, 38, корп. 4"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
 
 </main>
 
