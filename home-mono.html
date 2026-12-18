@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="assets/css/mono.css?v=4">
+<link rel="stylesheet" href="assets/css/mono.css?v=5">
 </head>
 <body data-title="«Март» — ритуальные услуги в {in}">
 
@@ -390,7 +390,7 @@
         <li>
           <a class="product-tile" href="catalog.html#prinadlezhnosti">
             <span class="product-tile__media">
-              <img src="assets/img/catalog/urn.webp" alt="Урна для праха из матового металла" width="284" height="480" loading="lazy">
+              <img src="assets/img/catalog/urn.webp" alt="Бронзовая урна для праха на мраморном основании" width="383" height="480" loading="lazy">
             </span>
             <span class="product-tile__body">
               <span class="product-tile__top"><span class="product-tile__num" aria-hidden="true">05</span><svg class="product-tile__arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
@@ -400,8 +400,6 @@
           </a>
         </li>
       </ul>
-
-      <p class="products__note">Полный каталог с ценами и наличием — на отдельной странице.</p>
     </div>
   </section>
 
@@ -548,6 +546,38 @@
     </div>
   </section>
 
+  <!-- ================= ОБРАТНЫЙ ЗВОНОК ================= -->
+  <section class="callback-band" aria-labelledby="callback-title">
+    <div class="wrap">
+      <div class="callback" id="callback">
+        <div class="callback__intro">
+          <h2 id="callback-title">Обратный звонок</h2>
+          <p class="callback__lead">Оставьте имя и телефон — дежурный диспетчер перезвонит в течение двух минут.</p>
+          <p class="callback__alt">Удобнее написать? <a href="https://max.ru/" target="_blank" rel="noopener">Диалог в Max</a> — ответит тот же диспетчер.</p>
+        </div>
+        <form data-callback novalidate>
+          <div class="subject" data-subject hidden>
+            <span>Заявка: <b data-subject-name></b></span>
+            <button type="button" aria-label="Убрать выбранную услугу" data-subject-clear>✕</button>
+          </div>
+          <div class="callback__row">
+            <label class="field">
+              <span>Имя</span>
+              <input type="text" name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
+            </label>
+            <label class="field">
+              <span>Телефон</span>
+              <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7" required>
+            </label>
+            <button class="btn btn--dark" type="submit">Жду звонка</button>
+          </div>
+          <p class="callback__note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных. Демонстрационный макет: заявка никуда не отправляется.</p>
+          <p class="callback__ok" role="status" data-callback-ok hidden>Готово. В демо-макете заявка не отправляется.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= КОНТАКТЫ ================= -->
   <section class="contacts" id="contacts">
     <div class="wrap">
@@ -589,37 +619,6 @@
     </div>
   </section>
 
-  <!-- ================= ОБРАТНЫЙ ЗВОНОК ================= -->
-  <section class="callback-band" aria-labelledby="callback-title">
-    <div class="wrap">
-      <div class="callback" id="callback">
-        <div class="callback__intro">
-          <h2 id="callback-title">Обратный звонок</h2>
-          <p class="callback__lead">Оставьте имя и телефон — дежурный диспетчер перезвонит в течение двух минут.</p>
-          <p class="callback__alt">Удобнее написать? <a href="https://max.ru/" target="_blank" rel="noopener">Диалог в Max</a> — ответит тот же диспетчер.</p>
-        </div>
-        <form data-callback novalidate>
-          <div class="subject" data-subject hidden>
-            <span>Заявка: <b data-subject-name></b></span>
-            <button type="button" aria-label="Убрать выбранную услугу" data-subject-clear>✕</button>
-          </div>
-          <div class="callback__row">
-            <label class="field">
-              <span>Имя</span>
-              <input type="text" name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
-            </label>
-            <label class="field">
-              <span>Телефон</span>
-              <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+7" required>
-            </label>
-            <button class="btn btn--dark" type="submit">Жду звонка</button>
-          </div>
-          <p class="callback__note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных. Демонстрационный макет: заявка никуда не отправляется.</p>
-          <p class="callback__ok" role="status" data-callback-ok hidden>Готово. В демо-макете заявка не отправляется.</p>
-        </form>
-      </div>
-    </div>
-  </section>
 </main>
 
 <!-- ================= ПОДВАЛ ================= -->

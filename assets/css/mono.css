@@ -673,7 +673,7 @@ button { border: 0; background: none; cursor: pointer; }
   height: 100%;
   object-fit: contain;
   filter: grayscale(1) contrast(1.04) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.08));
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.35s ease;
 }
 .product-tile__body {
   display: flex;
@@ -728,10 +728,12 @@ button { border: 0; background: none; cursor: pointer; }
 .product-tile:hover .product-tile__media,
 .product-tile:focus-visible .product-tile__media { background: #f2f2f2; }
 .product-tile:hover .product-tile__media img,
-.product-tile:focus-visible .product-tile__media img { transform: scale(1.04); }
+.product-tile:focus-visible .product-tile__media img {
+  filter: grayscale(0) contrast(1.04) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.08));
+  transform: scale(1.04);
+}
 .product-tile:hover .product-tile__arr,
 .product-tile:focus-visible .product-tile__arr { stroke: var(--ink); transform: translateX(4px); }
-.products__note { margin-top: 18px; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
 
 /* --- Транспорт ---------------------------------------------- */
 .transport { padding: 78px 0 94px; }
@@ -947,7 +949,7 @@ button { border: 0; background: none; cursor: pointer; }
   filter: grayscale(1) contrast(1.04) brightness(0.97);
 }
 
-/* --- Обратный звонок: отдельный блок после контактов -------- */
+/* --- Обратный звонок: отдельный блок перед контактами -------- */
 .callback-band { background: var(--bg); padding: 84px 0 92px; }
 .callback {
   display: grid;
